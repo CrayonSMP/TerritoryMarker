@@ -1,0 +1,9 @@
+name: TerritoryMarker
+version: '1.0-SNAPSHOT'
+main: space.qouve.TerritoryMarker
+api-version: '26.3'
+description: A funny plugin for claims with runes, UwU
+authors:
+  - TamashiiMon
+
+folia-supported: true

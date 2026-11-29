@@ -1,0 +1,165 @@
+package space.qouve.core;
+
+import com.google.gson.reflect.TypeToken;
+import com.google.gson.Gson;
+import com.j256.ormlite.dao.Dao;
+import com.j256.ormlite.field.DataType;
+import com.j256.ormlite.field.DatabaseField;
+import com.j256.ormlite.table.DatabaseTable;
+import org.bukkit.Bukkit;
+import space.qouve.TerritoryMarker;
+import space.qouve.behavior.AbstractBehavior;
+import space.qouve.behavior.Behaviors;
+
+import java.lang.reflect.Type;
+import java.sql.SQLException;
+import java.util.*;
+
+@DatabaseTable(tableName = "claims")
+public class Claim {
+
+    public static Dao<Claim, Integer> dao;
+
+    @DatabaseField(generatedId = true)
+    private int id;
+
+    @DatabaseField(canBeNull = false)
+    private UUID owner;
+
+    @DatabaseField(canBeNull = false)
+    private String world;
+
+    @DatabaseField
+    private int x;
+    @DatabaseField
+    private int y;
+    @DatabaseField
+    private int z;
+
+    @DatabaseField
+    private int a;
+
+    public Claim() {}
+
+    public Claim(UUID owner, String world, int x, int y, int z, int a) {
+        this.owner = owner;
+        this.world = world;
+        this.x = x;
+        this.y = y;
+        this.z = z;
+        this.a = a;
+    }
+
+    public void sync() {
+        if (dao == null) return;
+
+        Bukkit.getAsyncScheduler().runNow(TerritoryMarker.getInstance(), task -> {
+            try {
+                dao.createOrUpdate(this);
+            } catch (SQLException e) {
+                TerritoryMarker.getInstance().getLogger().severe("Error on sync claim #" + id + ": " + e.getMessage());
+            }
+        });
+    }
+
+    public int getId() { return id; }
+
+    public UUID getOwner() { return owner; }
+    public void setOwner(UUID owner) { this.owner = owner; }
+
+    public String getWorld() { return world; }
+    public void setWorld(String world) { this.world = world; }
+
+    public int getX() { return x; }
+    public void setX(int x) { this.x = x; }
+
+    public int getY() { return y; }
+    public void setY(int y) { this.y = y; }
+
+    public int getZ() { return z; }
+    public void setZ(int z) { this.z = z; }
+
+    public int getA() { return a; }
+    public void setA(int a) { this.a = a; }
+
+    @DatabaseField(width = 1024)
+    private String behaviors = "";          // z.B. "BLOCK_MANAGEMENT,GRIEF_MINING"
+
+    private transient List<AbstractBehavior> behaviorCache;
+
+    public synchronized List<AbstractBehavior> getBehaviors() {
+        if (behaviorCache == null) {
+            behaviorCache = getBehaviorNames().stream()
+                    .map(Behaviors::byName)
+                    .filter(Objects::nonNull)
+                    .map(Behaviors::get)
+                    .sorted(Comparator.comparingInt(AbstractBehavior::priority))
+                    .toList();
+        }
+        return behaviorCache;
+    }
+
+    public synchronized void addBehavior(Behaviors behavior) {
+        Set<String> names = getBehaviorNames();
+        if (names.add(behavior.name())) setBehaviorNames(names);
+    }
+
+    public synchronized void removeBehavior(Behaviors behavior) {
+        Set<String> names = getBehaviorNames();
+        if (names.remove(behavior.name())) setBehaviorNames(names);
+    }
+
+    private Set<String> getBehaviorNames() {
+        if (behaviors == null || behaviors.isBlank()) return new LinkedHashSet<>();
+        return new LinkedHashSet<>(Arrays.asList(behaviors.split(",")));
+    }
+
+    private void setBehaviorNames(Set<String> names) {
+        behaviors = String.join(",", names);
+        behaviorCache = null;
+    }
+
+    private static final Gson GSON = new Gson();
+    private static final Type MEMBER_LIST = new TypeToken<List<ClaimMember>>() {}.getType();
+
+    @DatabaseField(dataType = DataType.LONG_STRING)
+    private String members = "[]";
+
+    private transient Map<UUID, ClaimMember> memberCache;
+
+    private Map<UUID, ClaimMember> memberMap() {
+        if (memberCache == null) {
+            memberCache = new LinkedHashMap<>();
+            List<ClaimMember> list = members == null ? null : GSON.fromJson(members, MEMBER_LIST);
+            if (list != null) list.forEach(m -> memberCache.put(m.getUser(), m));
+        }
+        return memberCache;
+    }
+
+    public synchronized void addMember(UUID user) {
+        memberMap().putIfAbsent(user, new ClaimMember(user));
+        saveMembers();
+    }
+
+    public synchronized void removeMember(UUID user) {
+        memberMap().remove(user);
+        saveMembers();
+    }
+
+    public synchronized void setPermission(UUID user, ClaimPermission permission, boolean value) {
+        ClaimMember member = memberMap().get(user);
+        if (member == null) return;
+        member.setPermission(permission, value);
+        saveMembers();
+    }
+
+    public synchronized boolean hasPermission(UUID user, ClaimPermission permission) {
+        if (owner.equals(user)) return true;
+        ClaimMember member = memberMap().get(user);
+        return member != null && member.hasPermission(permission);
+    }
+
+    private void saveMembers() {
+        members = GSON.toJson(new ArrayList<>(memberMap().values()), MEMBER_LIST);
+    }
+}
