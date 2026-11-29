@@ -21,13 +21,8 @@ public class SyncClaimList extends CopyOnWriteArrayList<Claim> {
     public boolean add(Claim claim) {
         boolean added = super.add(claim);
         if (added) {
-            Bukkit.getAsyncScheduler().runNow(TerritoryMarker.getInstance(), task -> {
-                try {
-                    dao.create(claim);
-                } catch (SQLException e) {
-                    TerritoryMarker.getInstance().getLogger().severe("Error by creating of a claim: " + e.getMessage());
-                }
-            });
+            TerritoryMarker.getInstance().database()
+                    .run("create claim", () -> dao.create(claim));
         }
         return added;
     }
@@ -36,13 +31,8 @@ public class SyncClaimList extends CopyOnWriteArrayList<Claim> {
     public boolean remove(Object o) {
         boolean removed = super.remove(o);
         if (removed && o instanceof Claim claim) {
-            Bukkit.getAsyncScheduler().runNow(TerritoryMarker.getInstance(), task -> {
-                try {
-                    dao.delete(claim);
-                } catch (SQLException e) {
-                    TerritoryMarker.getInstance().getLogger().severe("Error by deleting claim #" + claim.getId() + ": " + e.getMessage());
-                }
-            });
+            TerritoryMarker.getInstance().database()
+                    .run("delete claim", () -> dao.delete(claim));
         }
         return removed;
     }

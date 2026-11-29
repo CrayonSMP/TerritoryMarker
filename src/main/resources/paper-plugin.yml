@@ -7,3 +7,10 @@ authors:
   - TamashiiMon
 
 folia-supported: true
+
+dependencies:
+  server:
+    CraftEngine:
+      load: BEFORE
+      required: false
+      join-classpath: true

@@ -52,14 +52,8 @@ public class Claim {
 
     public void sync() {
         if (dao == null) return;
-
-        Bukkit.getAsyncScheduler().runNow(TerritoryMarker.getInstance(), task -> {
-            try {
-                dao.createOrUpdate(this);
-            } catch (SQLException e) {
-                TerritoryMarker.getInstance().getLogger().severe("Error on sync claim #" + id + ": " + e.getMessage());
-            }
-        });
+        TerritoryMarker.getInstance().database()
+                .run("sync claim #" + id, () -> dao.update(this));
     }
 
     public int getId() { return id; }

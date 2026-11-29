@@ -12,11 +12,15 @@ repositories {
         name = "papermc"
         url = uri("https://repo.papermc.io/repository/maven-public/")
     }
+    maven("https://repo.momirealms.net/releases/")
 }
 
 dependencies {
     // Paper-API im aktuellen 26.x-Format (enthält Bukkit & Spigot)
     compileOnly("io.papermc.paper:paper-api:26.3.build.+")
+
+    compileOnly("net.momirealms:craft-engine-core:26.11")
+    compileOnly("net.momirealms:craft-engine-bukkit:26.11")
 
     // ORMLite & MariaDB Treiber
     implementation("com.j256.ormlite:ormlite-jdbc:6.1")
