@@ -10,14 +10,14 @@ public class BlockManagementBehavior extends AbstractBehavior {
     @Override
     public void onBlockBreak(Claim claim, BlockBreakEvent event) {
         if (isGriefTime()) return;
-        if (!claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_BREAK)) return;
+        if (claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_BREAK) || event.getPlayer().isOp()) return;
         event.setCancelled(true);
     }
 
     @Override
     public void onBlockPlace(Claim claim, BlockPlaceEvent event) {
         if (isGriefTime()) return;
-        if (!claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_PLACE)) return;
+        if (claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_PLACE) || event.getPlayer().isOp()) return;
         event.setCancelled(true);
     }
 }

@@ -8,6 +8,7 @@ import space.qouve.TerritoryMarker;
 import space.qouve.behavior.Behaviors;
 import space.qouve.commands.SubCommand;
 import space.qouve.core.Claim;
+import space.qouve.services.ClaimService;
 
 import java.util.Collection;
 import java.util.List;
@@ -39,10 +40,8 @@ public class CreateSubCommand implements SubCommand {
         }
 
         Location loc = player.getLocation();
-        Claim claim = new Claim(owner.getUniqueId(), loc.getWorld().getName(),
-                loc.getBlockX(), loc.getBlockY(), loc.getBlockZ(), 17);
-        claim.addBehavior(Behaviors.BLOCK_MANAGEMENT);
-        TerritoryMarker.claims.add(claim);
+
+        ClaimService.createClaim(owner, loc);
 
         player.sendRichMessage("<green>Claim created for " + owner.getName() + ".");
     }

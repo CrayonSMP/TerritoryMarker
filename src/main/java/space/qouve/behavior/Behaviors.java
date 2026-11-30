@@ -1,9 +1,11 @@
 package space.qouve.behavior;
 
 import space.qouve.behavior.behaviors.BlockManagementBehavior;
+import space.qouve.behavior.behaviors.ClaimBorderVisualBehavior;
 
 public enum Behaviors {
-    BLOCK_MANAGEMENT(new BlockManagementBehavior());
+    BLOCK_MANAGEMENT(new BlockManagementBehavior()),
+    CLAIM_BORDER_VISUAL(new ClaimBorderVisualBehavior());
 
     private final AbstractBehavior behavior;
 

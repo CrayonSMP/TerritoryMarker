@@ -1,13 +1,15 @@
 package space.qouve;
 
+import com.github.retrooper.packetevents.PacketEvents;
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.dao.DaoManager;
 import com.j256.ormlite.jdbc.JdbcPooledConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
+import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import org.bukkit.plugin.java.JavaPlugin;
 import space.qouve.commands.TerritoryMarkerCommand;
-import space.qouve.commands.sub.CreateSubCommand;
+import space.qouve.commands.sub.*;
 import space.qouve.core.Claim;
 import space.qouve.listeners.ClaimListener;
 import space.qouve.services.DatabaseExecutor;
@@ -27,10 +29,17 @@ public class TerritoryMarker extends JavaPlugin {
     private DatabaseExecutor database;
 
     @Override
+    public void onLoad() {
+        PacketEvents.setAPI(SpigotPacketEventsBuilder.build(this));
+        PacketEvents.getAPI().load();
+    }
+
+    @Override
     public void onEnable() {
         instance = this;
         saveDefaultConfig();
         database = new DatabaseExecutor(getLogger());
+        PacketEvents.getAPI().init();
 
         try {
             Class.forName("org.mariadb.jdbc.Driver");
@@ -56,17 +65,33 @@ public class TerritoryMarker extends JavaPlugin {
 
         registerCommand("tm", "TerritoryMarker commands", List.of("territorymarker"),
                 new TerritoryMarkerCommand()
-                        .register(new CreateSubCommand()));
+                        .register(new CreateSubCommand())
+                        .register(new AddBehaviorSubCommand())
+                        .register(new RemoveBehaviorSubCommand())
+                        .register(new InfoSubCommand())
+                        .register(new ChangeRadiusSubCommand()));
         getServer().getPluginManager().registerEvents(new ClaimListener(), this);
 
         getServer().getAsyncScheduler().runAtFixedRate(this,
                 task -> database.run("auto-save", this::saveAllClaims),
                 AUTO_SAVE_MINUTES, AUTO_SAVE_MINUTES, TimeUnit.MINUTES);
-    }
 
+        claims.forEach(claim -> {
+            claim.getBehaviors().forEach(behavior -> {
+                behavior.onBehaviorEnable(claim);
+            });
+        });
+    }
     @Override
     public void onDisable() {
         getServer().getAsyncScheduler().cancelTasks(this);
+
+        if (claims != null) {
+            claims.forEach(claim -> claim.getBehaviors()
+                    .forEach(behavior -> behavior.onBehaviorDisable(claim)));
+        }
+
+        PacketEvents.getAPI().terminate();
 
         if (database != null) {
             if (claims != null) database.run("final save", this::saveAllClaims);
@@ -80,6 +105,8 @@ public class TerritoryMarker extends JavaPlugin {
                 e.printStackTrace();
             }
         }
+
+        if (claims != null) claims.clear();
     }
 
     private void saveAllClaims() throws SQLException {

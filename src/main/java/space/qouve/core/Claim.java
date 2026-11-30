@@ -156,4 +156,8 @@ public class Claim {
     private void saveMembers() {
         members = GSON.toJson(new ArrayList<>(memberMap().values()), MEMBER_LIST);
     }
+
+    public synchronized List<ClaimMember> getMembers() {
+        return List.copyOf(memberMap().values());
+    }
 }
