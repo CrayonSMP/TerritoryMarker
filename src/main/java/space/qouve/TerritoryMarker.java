@@ -71,7 +71,10 @@ public class TerritoryMarker extends JavaPlugin {
                         .register(new AddBehaviorSubCommand())
                         .register(new RemoveBehaviorSubCommand())
                         .register(new InfoSubCommand())
-                        .register(new ChangeRadiusSubCommand()));
+                        .register(new ChangeRadiusSubCommand())
+                        .register(new DeleteSubCommand())
+                        .register(new ChangeColorSubCommand())
+                        .register(new GriefSubCommand()));
         getServer().getPluginManager().registerEvents(new ClaimListener(), this);
 
         getServer().getAsyncScheduler().runAtFixedRate(this,
@@ -127,5 +130,9 @@ public class TerritoryMarker extends JavaPlugin {
 
     public static TerritoryMarker getInstance() {
         return instance;
+    }
+
+    public GriefTimeScheduler getGriefTimeScheduler() {
+        return griefTimeScheduler;
     }
 }

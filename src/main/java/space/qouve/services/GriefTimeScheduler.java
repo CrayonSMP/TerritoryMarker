@@ -19,6 +19,7 @@ public class GriefTimeScheduler {
     private ZoneId zone;
     private boolean active = false;
     private ScheduledTask task;
+    private boolean isOverrided = false;
 
     public GriefTimeScheduler(TerritoryMarker plugin) {
         this.plugin = plugin;
@@ -46,6 +47,7 @@ public class GriefTimeScheduler {
     private void update() {
         boolean shouldBeActive = isInWindow(LocalTime.now(zone));
         if (shouldBeActive == active) return;
+        if (isOverrided) return;
 
         setActive(shouldBeActive);
         plugin.getServer().sendMessage(shouldBeActive
@@ -71,5 +73,17 @@ public class GriefTimeScheduler {
             if (value) entry.get().onGriefStart();
             else entry.get().onGriefEnd();
         }
+    }
+
+    public void overrideActive() {
+        isOverrided = true;
+        setActive(true);
+    }
+    public void overrideInactive() {
+        isOverrided = true;
+        setActive(false);
+    }
+    public void reset() {
+        isOverrided = false;
     }
 }

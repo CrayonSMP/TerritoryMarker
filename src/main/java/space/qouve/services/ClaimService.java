@@ -32,6 +32,11 @@ public final class ClaimService {
         });
     }
 
+    public void delete(Claim claim) {
+        TerritoryMarker.getInstance().database()
+                .run("delete claim #" + claim.getId(), () -> Claim.dao.delete(claim));
+    }
+
     public static Optional<Claim> findById(String input) {
         try {
             int id = Integer.parseInt(input);

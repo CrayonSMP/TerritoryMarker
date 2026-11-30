@@ -7,6 +7,7 @@ import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
 import org.bukkit.Bukkit;
+import org.bukkit.Color;
 import space.qouve.TerritoryMarker;
 import space.qouve.behavior.AbstractBehavior;
 import space.qouve.behavior.Behaviors;
@@ -17,6 +18,8 @@ import java.util.*;
 
 @DatabaseTable(tableName = "claims")
 public class Claim {
+
+    public static final int DEFAULT_COLOR = 0x00E5FF;
 
     public static Dao<Claim, Integer> dao;
 
@@ -38,6 +41,10 @@ public class Claim {
 
     @DatabaseField
     private int a;
+
+    /** Farbe der Claim-Border als 0xRRGGBB. */
+    @DatabaseField
+    private int color = DEFAULT_COLOR;
 
     public Claim() {}
 
@@ -75,6 +82,9 @@ public class Claim {
 
     public int getA() { return a; }
     public void setA(int a) { this.a = a; }
+
+    public Color getColor() { return Color.fromRGB(color); }
+    public void setColor(Color color) { this.color = color.asRGB(); }
 
     @DatabaseField(width = 1024)
     private String behaviors = "";          // z.B. "BLOCK_MANAGEMENT,GRIEF_MINING"
