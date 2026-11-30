@@ -1,6 +1,7 @@
-grieftime:
-  from: "14:00"
-  to: "15:00"
+grief-time:
+  start: "18:00"
+  end: "20:00"
+  timezone: "Europe/Berlin"
 
 database:
   host: localhost

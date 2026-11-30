@@ -1,10 +1,14 @@
 package space.qouve.behavior;
 
-import space.qouve.behavior.behaviors.BlockManagementBehavior;
 import space.qouve.behavior.behaviors.ClaimBorderVisualBehavior;
+import space.qouve.behavior.behaviors.SlowGriefBehavior;
+import space.qouve.behavior.behaviors.blocks.BlockBreakBehavior;
+import space.qouve.behavior.behaviors.blocks.BlockPlaceBehavior;
 
 public enum Behaviors {
-    BLOCK_MANAGEMENT(new BlockManagementBehavior()),
+    BLOCK_BREAK(new BlockBreakBehavior()),
+    BLOCK_PLACE(new BlockPlaceBehavior()),
+    SLOW_GRIEF(new SlowGriefBehavior()),
     CLAIM_BORDER_VISUAL(new ClaimBorderVisualBehavior());
 
     private final AbstractBehavior behavior;

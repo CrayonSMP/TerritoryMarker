@@ -13,6 +13,7 @@ import space.qouve.commands.sub.*;
 import space.qouve.core.Claim;
 import space.qouve.listeners.ClaimListener;
 import space.qouve.services.DatabaseExecutor;
+import space.qouve.services.GriefTimeScheduler;
 import space.qouve.services.SyncClaimList;
 
 import java.sql.SQLException;
@@ -27,6 +28,7 @@ public class TerritoryMarker extends JavaPlugin {
     public static List<Claim> claims;
     private ConnectionSource connectionSource;
     private DatabaseExecutor database;
+    private GriefTimeScheduler griefTimeScheduler;
 
     @Override
     public void onLoad() {
@@ -81,10 +83,14 @@ public class TerritoryMarker extends JavaPlugin {
                 behavior.onBehaviorEnable(claim);
             });
         });
+
+        griefTimeScheduler = new GriefTimeScheduler(this);
+        griefTimeScheduler.start();
     }
     @Override
     public void onDisable() {
         getServer().getAsyncScheduler().cancelTasks(this);
+        if (griefTimeScheduler != null) griefTimeScheduler.stop();
 
         if (claims != null) {
             claims.forEach(claim -> claim.getBehaviors()

@@ -21,7 +21,9 @@ public final class ClaimService {
         Claim claim = new Claim(owner.getUniqueId(), loc.getWorld().getName(),
                 loc.getBlockX(), loc.getBlockY(), loc.getBlockZ(), radius);
 
-        claim.addBehavior(Behaviors.BLOCK_MANAGEMENT);
+        claim.addBehavior(Behaviors.BLOCK_BREAK);
+        claim.addBehavior(Behaviors.BLOCK_PLACE);
+        claim.addBehavior(Behaviors.SLOW_GRIEF);
         claim.addBehavior(Behaviors.CLAIM_BORDER_VISUAL);
 
         TerritoryMarker.claims.add(claim);
