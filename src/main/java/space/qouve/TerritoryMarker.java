@@ -70,8 +70,7 @@ public class TerritoryMarker extends JavaPlugin {
         registerCommand("tm", "TerritoryMarker commands", List.of("territorymarker"),
                 new TerritoryMarkerCommand()
                         .register(new CreateSubCommand())
-                        .register(new AddBehaviorSubCommand())
-                        .register(new RemoveBehaviorSubCommand())
+                        .register(new BehaviorSubCommand())
                         .register(new InfoSubCommand())
                         .register(new ChangeRadiusSubCommand())
                         .register(new DeleteSubCommand())
