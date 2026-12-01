@@ -7,6 +7,7 @@ import org.bukkit.entity.Player;
 import space.qouve.TerritoryMarker;
 import space.qouve.behavior.Behaviors;
 import space.qouve.commands.SubCommand;
+import space.qouve.config.Messages;
 import space.qouve.core.Claim;
 import space.qouve.services.ClaimService;
 
@@ -26,24 +27,24 @@ public class CreateSubCommand implements SubCommand {
     @Override
     public void execute(CommandSourceStack source, String[] args) {
         if (!(source.getExecutor() instanceof Player player)) {
-            source.getSender().sendRichMessage("<red>Only players can use this command.");
+            Messages.send(source.getSender(), "only-players");
             return;
         }
         if (args.length != 1) {
-            player.sendRichMessage("<red>Usage: /tm create \\<owner>");
+            sendUsage(player);
             return;
         }
         Player owner = Bukkit.getPlayerExact(args[0]);
         if (owner == null) {
-            player.sendRichMessage("<red>That player is not online.");
+            Messages.send(player, "player-offline");
             return;
         }
 
         Location loc = player.getLocation();
 
-        ClaimService.createClaim(owner, loc);
-
-        player.sendRichMessage("<green>Claim created for " + owner.getName() + ".");
+        ClaimService.createClaim(owner, loc, claim -> Messages.send(player, "claim-created",
+                Messages.text("id", claim.getId()),
+                Messages.text("owner", owner.getName())));
     }
 
     @Override

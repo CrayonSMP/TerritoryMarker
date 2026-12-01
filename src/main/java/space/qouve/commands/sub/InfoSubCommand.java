@@ -6,6 +6,7 @@ import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
 import space.qouve.behavior.Behaviors;
 import space.qouve.commands.SubCommand;
+import space.qouve.config.Messages;
 import space.qouve.core.Claim;
 import space.qouve.services.ClaimService;
 
@@ -24,13 +25,13 @@ public class InfoSubCommand implements SubCommand {
     @Override
     public void execute(CommandSourceStack source, String[] args) {
         if (!(source.getExecutor() instanceof Player player)) {
-            source.getSender().sendRichMessage("<red>Only players can use this command.");
+            Messages.send(source.getSender(), "only-players");
             return;
         }
 
         List<Claim> claims = ClaimService.findAt(player.getLocation());
         if (claims.isEmpty()) {
-            player.sendRichMessage("<red>You are not standing in a claim.");
+            Messages.send(player, "not-in-claim");
             return;
         }
 
@@ -49,17 +50,18 @@ public class InfoSubCommand implements SubCommand {
 
         int size = claim.getA() * 2 + 1;
 
-        player.sendRichMessage("<gold>Claim #" + claim.getId());
-        line(player, "Owner", playerName(claim.getOwner()));
-        line(player, "World", claim.getWorld());
-        line(player, "Center", claim.getX() + ", " + claim.getY() + ", " + claim.getZ());
-        line(player, "Radius", claim.getA() + " (" + size + "x" + size + "x" + size + ")");
-        line(player, "Behaviors", behaviors.isEmpty() ? "-" : behaviors);
-        line(player, "Members", members.isEmpty() ? "-" : members);
-    }
+        String none = Messages.raw("info-none");
 
-    private void line(Player player, String key, String value) {
-        player.sendRichMessage("<gray>" + key + ": <white>" + value);
+        Messages.send(player, "info-header", Messages.text("id", claim.getId()));
+        Messages.send(player, "info-owner", Messages.text("value", playerName(claim.getOwner())));
+        Messages.send(player, "info-world", Messages.text("value", claim.getWorld()));
+        Messages.send(player, "info-center",
+                Messages.text("value", claim.getX() + ", " + claim.getY() + ", " + claim.getZ()));
+        Messages.send(player, "info-radius",
+                Messages.text("radius", claim.getA()),
+                Messages.text("size", size));
+        Messages.send(player, "info-behaviors", Messages.text("value", behaviors.isEmpty() ? none : behaviors));
+        Messages.send(player, "info-members", Messages.text("value", members.isEmpty() ? none : members));
     }
 
     private String playerName(UUID uuid) {

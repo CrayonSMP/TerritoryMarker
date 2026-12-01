@@ -4,6 +4,8 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.command.CommandSender;
 import space.qouve.TerritoryMarker;
 import space.qouve.commands.SubCommand;
+import space.qouve.config.Messages;
+import space.qouve.services.ClaimService;
 import space.qouve.core.Claim;
 
 import java.util.Collection;
@@ -24,28 +26,27 @@ public class DeleteSubCommand implements SubCommand {
         CommandSender sender = source.getSender();
 
         if (args.length != 1) {
-            sender.sendRichMessage("<red>Usage: /tm delete \\<id>");
+            sendUsage(sender);
             return;
         }
 
-        int id;
         try {
-            id = Integer.parseInt(args[0]);
+            Integer.parseInt(args[0]);
         } catch (NumberFormatException e) {
-            sender.sendRichMessage("<red>The id must be a number.");
+            Messages.send(sender, "invalid-number", Messages.text("value", args[0]));
             return;
         }
 
-        Claim claim = TerritoryMarker.claims.get(id);
+        Claim claim = ClaimService.findById(args[0]).orElse(null);
         if (claim == null) {
-            sender.sendRichMessage("<red>There is no claim with id " + id + ".");
+            Messages.send(sender, "unknown-claim", Messages.text("id", args[0]));
             return;
         }
 
         claim.getBehaviors().forEach(behavior -> behavior.onBehaviorDisable(claim));
         TerritoryMarker.claims.remove(claim);
 
-        sender.sendRichMessage("<green>Claim #" + id + " deleted.");
+        Messages.send(sender, "claim-deleted", Messages.text("id", claim.getId()));
     }
 
     @Override

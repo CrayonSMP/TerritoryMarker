@@ -7,9 +7,12 @@ import com.j256.ormlite.jdbc.JdbcPooledConnectionSource;
 import com.j256.ormlite.support.ConnectionSource;
 import com.j256.ormlite.table.TableUtils;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
+import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.plugin.java.JavaPlugin;
+import space.qouve.behavior.Behaviors;
 import space.qouve.commands.TerritoryMarkerCommand;
 import space.qouve.commands.sub.*;
+import space.qouve.config.Settings;
 import space.qouve.core.Claim;
 import space.qouve.listeners.ClaimListener;
 import space.qouve.services.DatabaseExecutor;
@@ -22,13 +25,12 @@ import java.util.concurrent.TimeUnit;
 
 public class TerritoryMarker extends JavaPlugin {
 
-    private static final long AUTO_SAVE_MINUTES = 5;
-
     private static TerritoryMarker instance;
     public static List<Claim> claims;
     private ConnectionSource connectionSource;
     private DatabaseExecutor database;
     private GriefTimeScheduler griefTimeScheduler;
+    private ScheduledTask autoSaveTask;
 
     @Override
     public void onLoad() {
@@ -74,12 +76,11 @@ public class TerritoryMarker extends JavaPlugin {
                         .register(new ChangeRadiusSubCommand())
                         .register(new DeleteSubCommand())
                         .register(new ChangeColorSubCommand())
-                        .register(new GriefSubCommand()));
+                        .register(new GriefSubCommand())
+                        .register(new ReloadSubCommand()));
         getServer().getPluginManager().registerEvents(new ClaimListener(), this);
 
-        getServer().getAsyncScheduler().runAtFixedRate(this,
-                task -> database.run("auto-save", this::saveAllClaims),
-                AUTO_SAVE_MINUTES, AUTO_SAVE_MINUTES, TimeUnit.MINUTES);
+        scheduleAutoSave();
 
         claims.forEach(claim -> {
             claim.getBehaviors().forEach(behavior -> {
@@ -90,6 +91,22 @@ public class TerritoryMarker extends JavaPlugin {
         griefTimeScheduler = new GriefTimeScheduler(this);
         griefTimeScheduler.start();
     }
+
+    private void scheduleAutoSave() {
+        if (autoSaveTask != null) autoSaveTask.cancel();
+        long minutes = Settings.autoSaveMinutes();
+        autoSaveTask = getServer().getAsyncScheduler().runAtFixedRate(this,
+                task -> database.run("auto-save", this::saveAllClaims),
+                minutes, minutes, TimeUnit.MINUTES);
+    }
+
+    public void reloadSettings() {
+        reloadConfig();
+        scheduleAutoSave();
+        if (griefTimeScheduler != null) griefTimeScheduler.reload();
+        for (Behaviors behavior : Behaviors.values()) behavior.get().onConfigReload();
+    }
+
     @Override
     public void onDisable() {
         getServer().getAsyncScheduler().cancelTasks(this);

@@ -4,29 +4,35 @@ import org.bukkit.Location;
 import org.bukkit.entity.Player;
 import space.qouve.TerritoryMarker;
 import space.qouve.behavior.Behaviors;
+import space.qouve.config.Settings;
 import space.qouve.core.Claim;
 import space.qouve.utils.MathUtil;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 
 public final class ClaimService {
     private ClaimService() {}
 
-    public static void createClaim(Player owner, Location loc) {
-        createClaim(owner, loc, 17);
+    public static void createClaim(Player owner, Location loc, Consumer<Claim> onCreated) {
+        createClaim(owner, loc, Settings.defaultRadius(), onCreated);
     }
 
-    public static void createClaim(Player owner, Location loc, int radius) {
+    public static void createClaim(Player owner, Location loc, int radius, Consumer<Claim> onCreated) {
         Claim claim = new Claim(owner.getUniqueId(), loc.getWorld().getName(),
                 loc.getBlockX(), loc.getBlockY(), loc.getBlockZ(), radius);
 
-        claim.addBehavior(Behaviors.BLOCK_BREAK);
-        claim.addBehavior(Behaviors.BLOCK_PLACE);
-        claim.addBehavior(Behaviors.SLOW_GRIEF);
-        claim.addBehavior(Behaviors.CLAIM_BORDER_VISUAL);
+        claim.setColor(Settings.defaultColor());
+        for (String name : Settings.defaultBehaviors()) {
+            Behaviors behavior = Behaviors.byName(name.toUpperCase(Locale.ROOT));
+            if (behavior != null) claim.addBehavior(behavior);
+        }
 
         TerritoryMarker.claims.add(claim);
+        TerritoryMarker.getInstance().database()
+                .run("created claim", () -> onCreated.accept(claim));
         claim.getBehaviors().forEach(behavior -> {
             behavior.onBehaviorEnable(claim);
         });

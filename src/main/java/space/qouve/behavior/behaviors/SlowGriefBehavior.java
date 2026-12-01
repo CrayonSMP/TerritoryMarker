@@ -15,6 +15,7 @@ import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.util.RayTraceResult;
 import space.qouve.TerritoryMarker;
 import space.qouve.behavior.AbstractBehavior;
+import space.qouve.config.Settings;
 import space.qouve.core.Claim;
 import space.qouve.core.ClaimPermission;
 
@@ -24,10 +25,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public class SlowGriefBehavior extends AbstractBehavior {
-
-    private static final int BREAK_TICKS = 200;
-    private static final float TARGET_SPEED = 1f / BREAK_TICKS;
-    private static final double RANGE_MARGIN = 1.0;
 
     private final Set<Claim> claims = ConcurrentHashMap.newKeySet();
     private final Map<UUID, ScheduledTask> tasks = new ConcurrentHashMap<>();
@@ -42,6 +39,15 @@ public class SlowGriefBehavior extends AbstractBehavior {
     @Override
     public void onBehaviorDisable(Claim claim) {
         claims.remove(claim);
+    }
+
+    @Override
+    public void onConfigReload() {
+        synchronized (this) {
+            if (watcher != null) watcher.cancel();
+            watcher = null;
+        }
+        if (!claims.isEmpty()) startWatcher();
     }
 
     @Override
@@ -65,7 +71,7 @@ public class SlowGriefBehavior extends AbstractBehavior {
                         () -> tasks.remove(id),
                         1L, 1L));
             }
-        }, 1L, 20L);
+        }, 1L, Settings.slowGriefWatcherIntervalTicks());
     }
 
     private void update(Player player) {
@@ -76,10 +82,11 @@ public class SlowGriefBehavior extends AbstractBehavior {
     }
 
     private Block getTarget(Player player) {
-        if (!isGriefTime() || player.getGameMode() != GameMode.SURVIVAL) return null;
+        if (!isGriefTime()) return null;
+        if (Settings.slowGriefSurvivalOnly() && player.getGameMode() != GameMode.SURVIVAL) return null;
 
         AttributeInstance reach = player.getAttribute(Attribute.BLOCK_INTERACTION_RANGE);
-        double range = (reach != null ? reach.getValue() : 4.5) + RANGE_MARGIN;
+        double range = (reach != null ? reach.getValue() : 4.5) + Settings.slowGriefRangeMargin();
 
         Location eye = player.getEyeLocation();
         if (claims.stream().noneMatch(claim -> isNear(claim, eye, range))) return null;
@@ -89,7 +96,7 @@ public class SlowGriefBehavior extends AbstractBehavior {
     }
 
     private boolean isProtected(Player player, Block block) {
-        if (!isGriefTime() || player.isOp()) return false;
+        if (!isGriefTime() || bypasses(player)) return false;
 
         UUID uuid = player.getUniqueId();
         return claims.stream().anyMatch(claim -> contains(claim, block)
@@ -123,7 +130,7 @@ public class SlowGriefBehavior extends AbstractBehavior {
         double baseSpeed = block.getBreakSpeed(player) / oldFactor;
         if (baseSpeed <= 0 || !Double.isFinite(baseSpeed)) return false;
 
-        double factor = TARGET_SPEED / baseSpeed;
+        double factor = (1f / Settings.slowGriefBreakTicks()) / baseSpeed;
         if (old != null && Math.abs(factor / oldFactor - 1) < 0.01) return true;
 
         attribute.removeModifier(key);

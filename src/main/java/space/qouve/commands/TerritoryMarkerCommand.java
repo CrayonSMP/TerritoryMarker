@@ -2,7 +2,7 @@ package space.qouve.commands;
 
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import net.kyori.adventure.text.Component;
+import space.qouve.config.Messages;
 
 import java.util.*;
 
@@ -64,7 +64,8 @@ public class TerritoryMarkerCommand implements BasicCommand {
     private void sendHelp(CommandSourceStack source) {
         subCommands.values().stream()
                 .filter(sub -> allowed(source, sub))
-                .forEach(sub -> source.getSender().sendMessage(
-                        Component.text("/tm " + sub.name() + " " + sub.usage())));
+                .forEach(sub -> Messages.send(source.getSender(), "help-line",
+                        Messages.text("name", sub.name()),
+                        Messages.text("usage", sub.usage())));
     }
 }

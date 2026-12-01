@@ -5,6 +5,7 @@ import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.Nullable;
 import space.qouve.behavior.Behaviors;
 import space.qouve.commands.SubCommand;
+import space.qouve.config.Messages;
 import space.qouve.core.Claim;
 import space.qouve.services.ClaimService;
 
@@ -27,23 +28,23 @@ public class RemoveBehaviorSubCommand implements SubCommand {
     public void execute(CommandSourceStack source, String[] args) {
         CommandSender sender = source.getSender();
         if (args.length != 2) {
-            sender.sendRichMessage("<red>Usage: /tm removeBehavior \\<claimId> \\<behavior>");
+            sendUsage(sender);
             return;
         }
 
         Claim claim = ClaimService.findById(args[0]).orElse(null);
         if (claim == null) {
-            sender.sendRichMessage("<red>Unknown claim id.");
+            Messages.send(sender, "unknown-claim", Messages.text("id", args[0]));
             return;
         }
 
         Behaviors behavior = Behaviors.byName(args[1].toUpperCase(Locale.ROOT));
         if (behavior == null) {
-            sender.sendRichMessage("<red>Unknown behavior.");
+            Messages.send(sender, "unknown-behavior");
             return;
         }
         if (!claim.getBehaviors().contains(behavior.get())) {
-            sender.sendRichMessage("<red>This claim does not have that behavior.");
+            Messages.send(sender, "behavior-missing");
             return;
         }
 
@@ -51,7 +52,9 @@ public class RemoveBehaviorSubCommand implements SubCommand {
         claim.removeBehavior(behavior);
         claim.sync();
 
-        sender.sendRichMessage("<green>Behavior " + behavior.name() + " removed from claim #" + claim.getId() + ".");
+        Messages.send(sender, "behavior-removed",
+                Messages.text("behavior", behavior.name()),
+                Messages.text("id", claim.getId()));
     }
 
     @Override

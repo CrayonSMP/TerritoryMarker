@@ -1,11 +1,11 @@
 package space.qouve.services;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
-import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.NamedTextColor;
 import space.qouve.TerritoryMarker;
 import space.qouve.behavior.AbstractBehavior;
 import space.qouve.behavior.Behaviors;
+import space.qouve.config.Messages;
+import space.qouve.config.Settings;
 
 import java.time.DateTimeException;
 import java.time.LocalTime;
@@ -27,16 +27,22 @@ public class GriefTimeScheduler {
 
     public void start() {
         try {
-            start = LocalTime.parse(plugin.getConfig().getString("grief-time.start", "18:00"));
-            end = LocalTime.parse(plugin.getConfig().getString("grief-time.end", "20:00"));
-            zone = ZoneId.of(plugin.getConfig().getString("grief-time.timezone", "Europe/Berlin"));
+            start = LocalTime.parse(Settings.griefStart());
+            end = LocalTime.parse(Settings.griefEnd());
+            zone = ZoneId.of(Settings.griefTimezone());
         } catch (DateTimeException e) {
             plugin.getLogger().severe("Invalid grief-time config: " + e.getMessage());
             return;
         }
 
         task = plugin.getServer().getGlobalRegionScheduler()
-                .runAtFixedRate(plugin, t -> update(), 1L, 20L);
+                .runAtFixedRate(plugin, t -> update(), 1L, Settings.griefCheckIntervalTicks());
+    }
+
+    public void reload() {
+        if (task != null) task.cancel();
+        task = null;
+        start();
     }
 
     public void stop() {
@@ -50,9 +56,13 @@ public class GriefTimeScheduler {
         if (isOverrided) return;
 
         setActive(shouldBeActive);
-        plugin.getServer().sendMessage(shouldBeActive
-                ? Component.text("Grief time has started! It ends at " + end + ".", NamedTextColor.RED)
-                : Component.text("Grief time is over.", NamedTextColor.GREEN));
+        announce(shouldBeActive);
+    }
+
+    private void announce(boolean started) {
+        plugin.getServer().sendMessage(started
+                ? Messages.get("grief-started", Messages.text("end", end))
+                : Messages.get("grief-ended"));
     }
 
     private boolean isInWindow(LocalTime now) {
@@ -76,12 +86,22 @@ public class GriefTimeScheduler {
     }
 
     public void overrideActive() {
+        boolean changed = !active;
         isOverrided = true;
         setActive(true);
+        if (changed && Settings.announceOverrides()) announce(true);
     }
     public void overrideInactive() {
+        boolean changed = active;
         isOverrided = true;
         setActive(false);
+        if (changed && Settings.announceOverrides()) announce(false);
+    }
+    public boolean isActive() {
+        return active;
+    }
+    public boolean isOverrided() {
+        return isOverrided;
     }
     public void reset() {
         isOverrided = false;

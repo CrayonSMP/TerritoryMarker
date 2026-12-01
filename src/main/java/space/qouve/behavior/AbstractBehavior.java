@@ -1,6 +1,7 @@
 package space.qouve.behavior;
 
 import org.bukkit.entity.Player;
+import space.qouve.config.Settings;
 import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockDamageAbortEvent;
 import org.bukkit.event.block.BlockDamageEvent;
@@ -12,12 +13,14 @@ public abstract class AbstractBehavior {
 
     public static void setGriefTime(boolean value) { griefTime = value; }
     protected boolean isGriefTime() { return griefTime; }
+    protected boolean bypasses(Player player) { return Settings.opsBypass() && player.isOp(); }
 
     public int priority() { return 0; }
 
     public void onBehaviorEnable(Claim claim) {}
     public void onBehaviorDisable(Claim claim) {}
     public void onClaimChange(Claim claim) {}
+    public void onConfigReload() {}
 
     public void onChunkLoad(Claim claim, Player player) {}
     public void onChunkUnload(Claim claim, Player player) {}

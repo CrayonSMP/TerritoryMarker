@@ -5,6 +5,8 @@ import org.bukkit.command.CommandSender;
 import org.jetbrains.annotations.Nullable;
 import space.qouve.behavior.Behaviors;
 import space.qouve.commands.SubCommand;
+import space.qouve.config.Messages;
+import space.qouve.config.Settings;
 import space.qouve.core.Claim;
 import space.qouve.services.ClaimService;
 
@@ -27,22 +29,32 @@ public class ChangeRadiusSubCommand implements SubCommand {
     public void execute(CommandSourceStack source, String[] args) {
         CommandSender sender = source.getSender();
         if (args.length != 2) {
-            sender.sendRichMessage("<red>Usage: /tm changeRadius \\<claimId> \\<size>");
+            sendUsage(sender);
             return;
         }
 
         Claim claim = ClaimService.findById(args[0]).orElse(null);
         if (claim == null) {
-            sender.sendRichMessage("<red>Unknown claim id.");
+            Messages.send(sender, "unknown-claim", Messages.text("id", args[0]));
             return;
         }
 
-        if (Integer.parseInt(args[1]) == 0) {
-            sender.sendRichMessage("<red>Invalid radius specified.");
+        int radius;
+        try {
+            radius = Integer.parseInt(args[1]);
+        } catch (NumberFormatException e) {
+            Messages.send(sender, "invalid-number", Messages.text("value", args[1]));
             return;
         }
 
-        claim.setA(Integer.parseInt(args[1]));
+        if (radius < Settings.minRadius() || radius > Settings.maxRadius()) {
+            Messages.send(sender, "radius-invalid",
+                    Messages.text("min", Settings.minRadius()),
+                    Messages.text("max", Settings.maxRadius()));
+            return;
+        }
+
+        claim.setA(radius);
         claim.sync();
         claim.getBehaviors().forEach(
                 behavior -> {
@@ -50,7 +62,9 @@ public class ChangeRadiusSubCommand implements SubCommand {
                 }
         );
 
-        sender.sendRichMessage("<green>Radius changed to: " + claim.getA() + " in claim #" + claim.getId() + ".");
+        Messages.send(sender, "radius-changed",
+                Messages.text("id", claim.getId()),
+                Messages.text("radius", claim.getA()));
     }
 
     @Override

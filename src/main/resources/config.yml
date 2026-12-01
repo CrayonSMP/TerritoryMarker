@@ -1,11 +1,92 @@
-grief-time:
-  start: "18:00"
-  end: "20:00"
-  timezone: "Europe/Berlin"
-
 database:
   host: localhost
   port: 3306
   database: your_database
   user: tamashii
   password: uwu
+
+auto-save-minutes: 5
+
+grief-time:
+  start: "18:00"
+  end: "20:00"
+  timezone: "Europe/Berlin"
+  check-interval-ticks: 20
+  announce-overrides: false
+
+claims:
+  default-radius: 17
+  min-radius: 1
+  max-radius: 256
+  default-color: "#00E5FF"
+  default-behaviors:
+    - BLOCK_BREAK
+    - BLOCK_PLACE
+    - SLOW_GRIEF
+    - CLAIM_BORDER_VISUAL
+  color-suggestions:
+    - "#00E5FF"
+    - "#FF3366"
+    - "#39FF14"
+    - "#FFD700"
+    - "#B366FF"
+
+protection:
+  ops-bypass: true
+
+slow-grief:
+  break-ticks: 200
+  range-margin: 1.0
+  survival-only: true
+  watcher-interval-ticks: 20
+
+border:
+  material: PAPER
+  model: "forcefield:forcefield_cube"
+  weak-model: "forcefield:forcefield_cube_weak"
+  offset: 0.01
+  min-view-range: 8.0
+  view-range-divisor: 8.0
+  block-light: 15
+  sky-light: 15
+
+messages:
+  help-line: "<gray>/tm <white><name> <gray><usage>"
+  usage: "<red>Usage: /tm <command> <usage>"
+  only-players: "<red>Only players can use this command."
+  player-offline: "<red>That player is not online."
+  unknown-claim: "<red>There is no claim with id <id>."
+  unknown-behavior: "<red>Unknown behavior."
+  invalid-number: "<red>Invalid number: <value>."
+  radius-invalid: "<red>The radius must be between <min> and <max>."
+  claim-created: "<green>Claim #<id> created for <owner>."
+  claim-deleted: "<green>Claim #<id> deleted."
+  behavior-added: "<green>Behavior <behavior> added to claim #<id>."
+  behavior-removed: "<green>Behavior <behavior> removed from claim #<id>."
+  behavior-already: "<red>This claim already has that behavior."
+  behavior-missing: "<red>This claim does not have that behavior."
+  radius-changed: "<green>Radius of claim #<id> changed to <radius>."
+  color-invalid: "<red>Invalid color. Use the format #RRGGBB."
+  color-changed: "<green>Color of claim #<id> changed to <tint><hex><green>."
+  not-in-claim: "<red>You are not standing in a claim."
+  info-header: "<gold>Claim #<id>"
+  info-owner: "<gray>Owner: <white><value>"
+  info-world: "<gray>World: <white><value>"
+  info-center: "<gray>Center: <white><value>"
+  info-radius: "<gray>Radius: <white><radius> (<size>x<size>x<size>)"
+  info-behaviors: "<gray>Behaviors: <white><value>"
+  info-members: "<gray>Members: <white><value>"
+  info-none: "-"
+  grief-started: "<red>Grief time has started! It ends at <end>."
+  grief-ended: "<green>Grief time is over."
+  grief-forced-on: "<green>Grief time is now <red>forced ON<green>."
+  grief-forced-off: "<green>Grief time is now <yellow>forced OFF<green>."
+  grief-reset: "<green>Override removed. Grief time follows the schedule again."
+  grief-status: "<gray>Grief time: <state><gray>, override: <override>"
+  state-active: "<red>active"
+  state-inactive: "<green>inactive"
+  override-on: "<yellow>on"
+  override-off: "<gray>off"
+  config-reloaded: "<green>Configuration reloaded."
+  break-denied: ""
+  place-denied: ""

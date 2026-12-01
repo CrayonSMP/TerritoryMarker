@@ -5,15 +5,14 @@ import org.bukkit.Color;
 import org.bukkit.command.CommandSender;
 import space.qouve.TerritoryMarker;
 import space.qouve.commands.SubCommand;
+import space.qouve.config.Messages;
+import space.qouve.config.Settings;
 import space.qouve.core.Claim;
 
 import java.util.Collection;
 import java.util.List;
 
 public class ChangeColorSubCommand implements SubCommand {
-    private static final List<String> COLOR_SUGGESTIONS =
-            List.of("#00E5FF", "#FF3366", "#39FF14", "#FFD700", "#B366FF");
-
     @Override
     public String name() { return "changeColor"; }
 
@@ -28,7 +27,7 @@ public class ChangeColorSubCommand implements SubCommand {
         CommandSender sender = source.getSender();
 
         if (args.length != 2) {
-            sender.sendRichMessage("<red>Usage: /tm changeColor \\<id> \\<hexColor>");
+            sendUsage(sender);
             return;
         }
 
@@ -36,13 +35,13 @@ public class ChangeColorSubCommand implements SubCommand {
         try {
             id = Integer.parseInt(args[0]);
         } catch (NumberFormatException e) {
-            sender.sendRichMessage("<red>The id must be a number.");
+            Messages.send(sender, "invalid-number", Messages.text("value", args[0]));
             return;
         }
 
         String hex = args[1].startsWith("#") ? args[1].substring(1) : args[1];
         if (!hex.matches("[0-9a-fA-F]{6}")) {
-            sender.sendRichMessage("<red>Invalid color. Use the format #RRGGBB.");
+            Messages.send(sender, "color-invalid");
             return;
         }
 
@@ -51,7 +50,7 @@ public class ChangeColorSubCommand implements SubCommand {
                 .findFirst()
                 .orElse(null);
         if (claim == null) {
-            sender.sendRichMessage("<red>There is no claim with id " + id + ".");
+            Messages.send(sender, "unknown-claim", Messages.text("id", id));
             return;
         }
 
@@ -59,8 +58,10 @@ public class ChangeColorSubCommand implements SubCommand {
         claim.sync();
         claim.getBehaviors().forEach(behavior -> behavior.onClaimChange(claim));
 
-        sender.sendRichMessage("<green>Color of claim #" + id + " changed to <#" + hex + ">#"
-                + hex.toUpperCase() + "<green>.");
+        Messages.send(sender, "color-changed",
+                Messages.text("id", id),
+                Messages.markup("tint", "<#" + hex + ">"),
+                Messages.text("hex", "#" + hex.toUpperCase()));
     }
 
     @Override
@@ -69,8 +70,8 @@ public class ChangeColorSubCommand implements SubCommand {
 
         if (args.length == 2) {
             String prefix = args[1].toUpperCase();
-            return COLOR_SUGGESTIONS.stream()
-                    .filter(color -> color.startsWith(prefix))
+            return Settings.colorSuggestions().stream()
+                    .filter(color -> color.toUpperCase().startsWith(prefix))
                     .toList();
         }
 

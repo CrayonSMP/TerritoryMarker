@@ -4,19 +4,20 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.command.CommandSender;
 import space.qouve.TerritoryMarker;
 import space.qouve.commands.SubCommand;
+import space.qouve.config.Messages;
 import space.qouve.services.GriefTimeScheduler;
 
 import java.util.Collection;
 import java.util.List;
 
 public class GriefSubCommand implements SubCommand {
-    private static final List<String> OPTIONS = List.of("on", "off", "reset");
+    private static final List<String> OPTIONS = List.of("on", "off", "reset", "status");
 
     @Override
     public String name() { return "grief"; }
 
     @Override
-    public String usage() { return "<on|off|reset>"; }
+    public String usage() { return "<on|off|reset|status>"; }
 
     @Override
     public String permission() { return "territorymarker.command.grief"; }
@@ -26,27 +27,29 @@ public class GriefSubCommand implements SubCommand {
         CommandSender sender = source.getSender();
 
         if (args.length != 1) {
-            sender.sendRichMessage("<red>Usage: /tm grief \\<on|off|reset>");
+            sendUsage(sender);
             return;
         }
 
-        // Ggf. an euren Getter anpassen
         GriefTimeScheduler scheduler = TerritoryMarker.getInstance().getGriefTimeScheduler();
 
         switch (args[0].toLowerCase()) {
             case "on" -> {
                 scheduler.overrideActive();
-                sender.sendRichMessage("<green>Grief time is now <red>forced ON<green>.");
+                Messages.send(sender, "grief-forced-on");
             }
             case "off" -> {
                 scheduler.overrideInactive();
-                sender.sendRichMessage("<green>Grief time is now <yellow>forced OFF<green>.");
+                Messages.send(sender, "grief-forced-off");
             }
             case "reset" -> {
                 scheduler.reset();
-                sender.sendRichMessage("<green>Override removed. Grief time follows the schedule again.");
+                Messages.send(sender, "grief-reset");
             }
-            default -> sender.sendRichMessage("<red>Usage: /tm grief \\<on|off|reset>");
+            case "status" -> Messages.send(sender, "grief-status",
+                    Messages.markup("state", Messages.raw(scheduler.isActive() ? "state-active" : "state-inactive")),
+                    Messages.markup("override", Messages.raw(scheduler.isOverrided() ? "override-on" : "override-off")));
+            default -> sendUsage(sender);
         }
     }
 
