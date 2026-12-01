@@ -5,6 +5,7 @@ import space.qouve.behavior.behaviors.GriefProtactionBehavior;
 import space.qouve.behavior.behaviors.SlowGriefBehavior;
 import space.qouve.behavior.behaviors.blocks.BlockBreakBehavior;
 import space.qouve.behavior.behaviors.blocks.BlockPlaceBehavior;
+import space.qouve.config.Settings;
 
 public enum Behaviors {
     BLOCK_BREAK(new BlockBreakBehavior(),
@@ -29,21 +30,30 @@ public enum Behaviors {
             "Shows a visual border around the claimed area.");
 
     private final AbstractBehavior behavior;
-    private final String permission;
-    private final String displayName;
-    private final String description;
+    private final String defaultPermission;
+    private final String defaultDisplayName;
+    private final String defaultDescription;
 
     Behaviors(AbstractBehavior behavior, String permission, String displayName, String description) {
         this.behavior = behavior;
-        this.permission = permission;
-        this.displayName = displayName;
-        this.description = description;
+        this.defaultPermission = permission;
+        this.defaultDisplayName = displayName;
+        this.defaultDescription = description;
     }
 
     public AbstractBehavior get() { return behavior; }
-    public String getPermission() { return permission; }
-    public String getDisplayName() { return displayName; }
-    public String getDescription() { return description; }
+
+    public String getPermission() {
+        return Settings.behaviorValue(name(), "permission", defaultPermission);
+    }
+
+    public String getDisplayName() {
+        return Settings.behaviorValue(name(), "display-name", defaultDisplayName);
+    }
+
+    public String getDescription() {
+        return Settings.behaviorValue(name(), "description", defaultDescription);
+    }
 
     public static Behaviors byName(String name) {
         for (Behaviors entry : values()) {

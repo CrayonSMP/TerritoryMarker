@@ -50,11 +50,34 @@ border:
   block-light: 15
   sky-light: 15
 
+behaviors:
+  BLOCK_BREAK:
+    display-name: "Block Break Protection"
+    description: "Prevents players without permission from breaking blocks."
+    permission: "territorymarker.behavior.blockbreak"
+  BLOCK_PLACE:
+    display-name: "Block Place Protection"
+    description: "Prevents players without permission from placing blocks."
+    permission: "territorymarker.behavior.blockplace"
+  SLOW_GRIEF:
+    display-name: "Slow Grief"
+    description: "Makes all blocks take equally long to break during grief time."
+    permission: "territorymarker.behavior.slowgrief"
+  GRIEF_PROTECTION:
+    display-name: "Grief Protection"
+    description: "Protects the claim from being attacked during grief time."
+    permission: "territorymarker.behavior.griefprotection"
+  CLAIM_BORDER_VISUAL:
+    display-name: "Claim Border"
+    description: "Shows a visual border around the claimed area."
+    permission: "territorymarker.behavior.claimbordervisual"
+
 messages:
   help-line: "<gray>/tm <white><name> <gray><usage>"
   usage: "<red>Usage: /tm <command> <usage>"
   only-players: "<red>Only players can use this command."
   player-offline: "<red>That player is not online."
+  no-permission: "<red>You don't have permission to do that."
   unknown-claim: "<red>There is no claim with id <id>."
   unknown-behavior: "<red>Unknown behavior."
   invalid-number: "<red>Invalid number: <value>."
@@ -65,6 +88,11 @@ messages:
   behavior-removed: "<green>Behavior <behavior> removed from claim #<id>."
   behavior-already: "<red>This claim already has that behavior."
   behavior-missing: "<red>This claim does not have that behavior."
+  behavior-list-header: "<gold>Behaviors <gray>(hover for info)"
+  behavior-list-header-claim: "<gold>Behaviors of claim #<id> <gray>(hover for info)"
+  behavior-list-entry: "<gray>- <white><behavior> <state>"
+  behavior-state-on: "<green>[active]"
+  behavior-state-off: "<red>[inactive]"
   radius-changed: "<green>Radius of claim #<id> changed to <radius>."
   color-invalid: "<red>Invalid color. Use the format #RRGGBB."
   color-changed: "<green>Color of claim #<id> changed to <tint><hex><green>."
@@ -88,5 +116,4 @@ messages:
   override-on: "<yellow>on"
   override-off: "<gray>off"
   config-reloaded: "<green>Configuration reloaded."
-  break-denied: ""
-  place-denied: ""
+  claim-interaction-denied: "<red>Thats not allowed right now, waint until GriefTime."

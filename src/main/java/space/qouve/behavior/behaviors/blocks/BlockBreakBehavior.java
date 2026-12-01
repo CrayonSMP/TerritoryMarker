@@ -13,6 +13,6 @@ public class BlockBreakBehavior extends AbstractBehavior {
         if (isGriefTime()) return;
         if (claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_BREAK) || bypasses(event.getPlayer())) return;
         event.setCancelled(true);
-        Messages.send(event.getPlayer(), "break-denied");
+        Messages.send(event.getPlayer(), "claim-interaction-denied");
     }
 }

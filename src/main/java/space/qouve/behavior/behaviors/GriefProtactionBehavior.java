@@ -12,13 +12,13 @@ public class GriefProtactionBehavior extends AbstractBehavior {
     public void onBlockBreak(Claim claim, BlockBreakEvent event) {
         if (claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_BREAK) || bypasses(event.getPlayer())) return;
         event.setCancelled(true);
-        Messages.send(event.getPlayer(), "break-denied");
+        Messages.send(event.getPlayer(), "claim-interaction-denied");
     }
 
     @Override
     public void onBlockPlace(Claim claim, BlockPlaceEvent event) {
         if (claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_PLACE) || bypasses(event.getPlayer())) return;
         event.setCancelled(true);
-        Messages.send(event.getPlayer(), "place-denied");
+        Messages.send(event.getPlayer(), "claim-interaction-denied");
     }
 }

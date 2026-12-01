@@ -8,6 +8,7 @@ import space.qouve.TerritoryMarker;
 import space.qouve.core.Claim;
 
 import java.util.List;
+import java.util.Locale;
 
 public final class Settings {
     private Settings() {}
@@ -65,6 +66,10 @@ public final class Settings {
 
     public static List<String> defaultBehaviors() {
         return cfg().getStringList("claims.default-behaviors");
+    }
+
+    public static String behaviorValue(String behavior, String key, String fallback) {
+        return cfg().getString("behaviors." + behavior + "." + key, fallback);
     }
 
     public static List<String> colorSuggestions() {
