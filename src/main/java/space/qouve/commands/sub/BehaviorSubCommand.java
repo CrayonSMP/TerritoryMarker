@@ -137,7 +137,7 @@ public class BehaviorSubCommand implements SubCommand {
                 state = Messages.get(active ? "behavior-state-on" : "behavior-state-off");
             }
 
-            Component hover = Component.text(behavior.name(), NamedTextColor.GOLD)
+            Component hover = Component.text(behavior.name() + " ", NamedTextColor.GOLD)
                     .appendNewline()
                     .append(MINI.deserialize(behavior.getDisplayName()))
                     .append(MINI.deserialize(behavior.getDescription()));
