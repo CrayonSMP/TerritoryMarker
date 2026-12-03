@@ -20,11 +20,12 @@ claims:
   max-radius: 256
   default-color: "#00E5FF"
   default-behaviors:
-    - BLOCK_BREAK
-    - BLOCK_PLACE
-    - SLOW_GRIEF
-    - CLAIM_BORDER_VISUAL
+    - BLOCK_BREAK_BEHAVIOR
+    - BLOCK_PLACE_BEHAVIOR
+    - SLOW_GRIEF_BEHAVIOR
+    - CLAIM_BORDER_VISUAL_BEHAVIOR
     - TNT_PROTECTION_BEHAVIOR
+    - PLAYER_ENTITY_HIT_BEHAVIOR
   color-suggestions:
     - "#00E5FF"
     - "#FF3366"
@@ -57,30 +58,34 @@ tnt-protection:
   block-pistons: true
 
 behaviors:
-  BLOCK_BREAK:
+  BLOCK_BREAK_BEHAVIOR:
     display-name: "Block Break Protection"
     description: "Prevents players without permission from breaking blocks."
     permission: "territorymarker.behavior.blockbreak"
-  BLOCK_PLACE:
+  BLOCK_PLACE_BEHAVIOR:
     display-name: "Block Place Protection"
     description: "Prevents players without permission from placing blocks."
     permission: "territorymarker.behavior.blockplace"
-  SLOW_GRIEF:
+  SLOW_GRIEF_BEHAVIOR:
     display-name: "Slow Grief"
     description: "Makes all blocks take equally long to break during grief time."
     permission: "territorymarker.behavior.slowgrief"
-  SPAWN_PROTECTION:
+  SPAWN_PROTECTION_BEHAVIOR:
     display-name: "Spawn Protection"
     description: "Protects the claim from being attacked, also during grief time."
     permission: "territorymarker.behavior.spawnprotection"
-  CLAIM_BORDER_VISUAL:
+  TNT_PROTECTION_BEHAVIOR:
+    display-name: "TnT Protection"
+    description: "Makes TnT weak during grief time."
+    permission: "territorymarker.behavior.tntprotection"
+  CLAIM_BORDER_VISUAL_BEHAVIOR:
     display-name: "Claim Border"
     description: "Shows a visual border around the claimed area."
     permission: "territorymarker.behavior.claimbordervisual"
-  TNT_PROTECTION_BEHAVIOR:
-    display-name: "TnT Protection"
-    description: "Makes TnT weak during grief time and prevents."
-    permission: "territorymarker.behavior.tntprotection"
+  PLAYER_ENTITY_HIT_BEHAVIOR:
+    display-name: "Entity Hit Protection"
+    description: "Prevents players without permission from attacking passive, named or ridden entities."
+    permission: "territorymarker.behavior.playerentityhit"
 
 messages:
   help-line: "<gray>/tm <white><name> <gray><usage>"

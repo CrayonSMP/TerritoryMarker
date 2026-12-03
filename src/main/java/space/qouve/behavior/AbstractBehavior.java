@@ -33,6 +33,8 @@ public abstract class AbstractBehavior implements Listener {
         return getClaimService().findAt(location).stream().filter(this::isActiveIn);
     }
 
+
+
     protected void protect(Cancellable event, Player player, Location location, ClaimPermission permission) {
         if (bypasses(player)) return;
         if (claimsAt(location).allMatch(claim -> claim.hasPermission(player.getUniqueId(), permission))) return;
