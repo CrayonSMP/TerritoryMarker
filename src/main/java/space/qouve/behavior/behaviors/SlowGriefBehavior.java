@@ -10,6 +10,7 @@ import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.event.block.BlockDamageEvent;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.util.RayTraceResult;
@@ -50,8 +51,8 @@ public class SlowGriefBehavior extends AbstractBehavior {
         if (!claims.isEmpty()) startWatcher();
     }
 
-    @Override
-    public void onBlockDamage(Claim claim, BlockDamageEvent event) {
+    @EventHandler(ignoreCancelled = true)
+    public void onBlockDamage(BlockDamageEvent event) {
         Player player = event.getPlayer();
         Block block = event.getBlock();
         if (!isProtected(player, block) || !apply(player, block)) return;

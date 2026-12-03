@@ -8,6 +8,8 @@ import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.TNTPrimed;
 import org.bukkit.entity.minecart.ExplosiveMinecart;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockPistonExtendEvent;
 import org.bukkit.event.block.BlockPistonRetractEvent;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
@@ -24,41 +26,50 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class TntProtectionBehavior extends AbstractBehavior {
 
-    @Override
-    public void onEntityExplode(Claim claim, EntityExplodeEvent event) {
-        if (!isTnt(event.getEntity()) || isAllowed(claim, event.getEntity())) return;
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityExplode(EntityExplodeEvent event) {
+        Entity tnt = event.getEntity();
+        if (!isTnt(tnt)) return;
 
-        event.blockList().removeIf(block ->
-                MathUtil.isInClaim(claim, block.getLocation())
-                        && (!isGriefTime() || ThreadLocalRandom.current().nextDouble() >= Settings.tntGriefBlockChance()));
+        event.blockList().removeIf(block -> claimsAt(block.getLocation()).anyMatch(claim ->
+                !isAllowed(claim, tnt)
+                        && (!isGriefTime() || ThreadLocalRandom.current().nextDouble() >= Settings.tntGriefBlockChance())));
     }
 
-    @Override
-    public void onEntityDamageByEntity(Claim claim, EntityDamageByEntityEvent event) {
-        if (!isTnt(event.getDamager()) || isAllowed(claim, event.getDamager())) return;
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+        Entity tnt = event.getDamager();
+        if (!isTnt(tnt)) return;
+        if (claimsAt(event.getEntity().getLocation()).allMatch(claim -> isAllowed(claim, tnt))) return;
 
         if (isGriefTime()) event.setDamage(event.getDamage() * Settings.tntGriefDamageFactor());
         else event.setCancelled(true);
     }
 
-    @Override
-    public void onPistonExtend(Claim claim, BlockPistonExtendEvent event) {
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onPistonExtend(BlockPistonExtendEvent event) {
+        if (!Settings.tntBlockPistons()) return;
         BlockFace move = facing(event.getBlock());
-        if (entersClaim(claim, event.getBlocks(), move)
-                || entersClaim(claim, List.of(event.getBlock()), move) ||
-                exitClaim(claim, event.getBlocks(), move)
-                || exitClaim(claim, List.of(event.getBlock()), move)) {
+        List<Block> piston = List.of(event.getBlock());
+
+        if (activeClaims().anyMatch(claim -> crossesBorder(claim, event.getBlocks(), move)
+                || crossesBorder(claim, piston, move))) {
             event.setCancelled(true);
         }
     }
 
-    @Override
-    public void onPistonRetract(Claim claim, BlockPistonRetractEvent event) {
+    @EventHandler(priority = EventPriority.LOW, ignoreCancelled = true)
+    public void onPistonRetract(BlockPistonRetractEvent event) {
         if (!Settings.tntBlockPistons()) return;
         BlockFace move = facing(event.getBlock()).getOppositeFace();
-        if (entersClaim(claim, event.getBlocks(), move) || exitClaim(claim, event.getBlocks(), move)) {
+
+        if (activeClaims().anyMatch(claim -> crossesBorder(claim, event.getBlocks(), move))) {
             event.setCancelled(true);
         }
+    }
+
+    private boolean crossesBorder(Claim claim, List<Block> blocks, BlockFace move) {
+        return entersClaim(claim, blocks, move) || exitClaim(claim, blocks, move);
     }
 
     private boolean isTnt(Entity entity) {

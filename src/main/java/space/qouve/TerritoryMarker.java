@@ -9,12 +9,12 @@ import com.j256.ormlite.table.TableUtils;
 import io.github.retrooper.packetevents.factory.spigot.SpigotPacketEventsBuilder;
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.plugin.java.JavaPlugin;
+import space.qouve.behavior.AbstractBehavior;
 import space.qouve.behavior.Behaviors;
 import space.qouve.commands.TerritoryMarkerCommand;
 import space.qouve.commands.sub.*;
 import space.qouve.config.Settings;
 import space.qouve.core.Claim;
-import space.qouve.listeners.ClaimListener;
 import space.qouve.services.ClaimService;
 import space.qouve.services.DatabaseExecutor;
 import space.qouve.services.GriefTimeScheduler;
@@ -60,6 +60,7 @@ public class TerritoryMarker extends JavaPlugin {
             Claim.dao = claimDao;
 
             claimService = new ClaimService();
+            AbstractBehavior.setClaimService(claimService);
 
             claims = new SyncClaimList(claimDao);
 
@@ -81,9 +82,12 @@ public class TerritoryMarker extends JavaPlugin {
                         .register(new ChangeColorSubCommand())
                         .register(new GriefSubCommand())
                         .register(new ReloadSubCommand()));
-        getServer().getPluginManager().registerEvents(new ClaimListener(), this);
 
         scheduleAutoSave();
+
+        for (Behaviors entry : Behaviors.values()) {
+            getServer().getPluginManager().registerEvents(entry.get(), this);
+        }
 
         claims.forEach(claim -> {
             claim.getBehaviors().forEach(behavior -> {

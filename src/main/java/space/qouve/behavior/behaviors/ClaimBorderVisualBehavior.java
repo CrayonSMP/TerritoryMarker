@@ -2,13 +2,15 @@ package space.qouve.behavior.behaviors;
 
 import io.papermc.paper.datacomponent.DataComponentTypes;
 import io.papermc.paper.datacomponent.item.DyedItemColor;
+import io.papermc.paper.event.packet.PlayerChunkLoadEvent;
 import org.bukkit.Bukkit;
+import org.bukkit.Chunk;
 import org.bukkit.Color;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Display;
 import org.bukkit.entity.ItemDisplay;
-import org.bukkit.entity.Player;
+import org.bukkit.event.EventHandler;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.util.Transformation;
 import org.joml.Quaternionf;
@@ -53,9 +55,15 @@ public class ClaimBorderVisualBehavior extends AbstractBehavior {
         if (display != null) remove(display);
     }
 
-    @Override
-    public void onChunkLoad(Claim claim, Player player) {
-        ensureSpawned(claim);
+    @EventHandler
+    public void onChunkLoad(PlayerChunkLoadEvent event) {
+        Chunk chunk = event.getChunk();
+        for (Claim claim : enabled) {
+            if (claim.getX() >> 4 == chunk.getX() && claim.getZ() >> 4 == chunk.getZ()
+                    && claim.getWorld().equals(chunk.getWorld().getName())) {
+                ensureSpawned(claim);
+            }
+        }
     }
 
     @Override
