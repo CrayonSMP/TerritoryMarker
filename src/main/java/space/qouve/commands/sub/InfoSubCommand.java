@@ -16,6 +16,12 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 public class InfoSubCommand implements SubCommand {
+    private final ClaimService claimService;
+
+    public InfoSubCommand(ClaimService claimService) {
+        this.claimService = claimService;
+    }
+
     @Override
     public String name() { return "info"; }
 
@@ -29,7 +35,7 @@ public class InfoSubCommand implements SubCommand {
             return;
         }
 
-        List<Claim> claims = ClaimService.findAt(player.getLocation());
+        List<Claim> claims = claimService.findAt(player.getLocation());
         if (claims.isEmpty()) {
             Messages.send(player, "not-in-claim");
             return;

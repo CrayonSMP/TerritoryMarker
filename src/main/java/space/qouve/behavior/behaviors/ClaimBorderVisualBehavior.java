@@ -105,18 +105,10 @@ public class ClaimBorderVisualBehavior extends AbstractBehavior {
         float offset = Settings.borderOffset();
         float size = 2 * claim.getA() + 1 + 2 * offset;
 
-        Location center = new Location(world,
+        Location spawnLoc = new Location(world,
                 claim.getX() + 0.5,
-                claim.getY() + 0.5,
+                claim.getY() + 0.5 - size / 2.0,
                 claim.getZ() + 0.5);
-
-        Location spawnLoc = world.getHighestBlockAt(center).getLocation();
-        spawnLoc.add(0.5, 1.0, 0.5);
-
-        Vector3f translation = new Vector3f(
-                (float) (center.getX() - spawnLoc.getX()),
-                (float) (center.getY() - spawnLoc.getY()),
-                (float) (center.getZ() - spawnLoc.getZ()));
 
         return world.spawn(spawnLoc, ItemDisplay.class, entity -> {
             entity.setItemStack(createCubeItem(claim.getColor(), weak));
@@ -125,7 +117,7 @@ public class ClaimBorderVisualBehavior extends AbstractBehavior {
             entity.setBrightness(new Display.Brightness(
                     Settings.borderBlockLight(), Settings.borderSkyLight()));
             entity.setTransformation(new Transformation(
-                    translation,
+                    new Vector3f(0f, size / 2f, 0f),
                     new Quaternionf(),
                     new Vector3f(size, size, size),
                     new Quaternionf()));

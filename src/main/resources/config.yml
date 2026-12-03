@@ -24,6 +24,7 @@ claims:
     - BLOCK_PLACE
     - SLOW_GRIEF
     - CLAIM_BORDER_VISUAL
+    - TNT_PROTECTION_BEHAVIOR
   color-suggestions:
     - "#00E5FF"
     - "#FF3366"
@@ -50,6 +51,11 @@ border:
   block-light: 15
   sky-light: 15
 
+tnt-protection:
+  grief-block-chance: 0.10
+  grief-damage-factor: 0.2
+  block-pistons: true
+
 behaviors:
   BLOCK_BREAK:
     display-name: "Block Break Protection"
@@ -71,6 +77,10 @@ behaviors:
     display-name: "Claim Border"
     description: "Shows a visual border around the claimed area."
     permission: "territorymarker.behavior.claimbordervisual"
+  TNT_PROTECTION_BEHAVIOR:
+    display-name: "TnT Protection"
+    description: "Makes TnT weak during grief time and prevents."
+    permission: "territorymarker.behavior.tntprotection"
 
 messages:
   help-line: "<gray>/tm <white><name> <gray><usage>"

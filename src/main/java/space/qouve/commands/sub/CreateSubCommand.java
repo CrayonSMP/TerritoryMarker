@@ -15,6 +15,12 @@ import java.util.Collection;
 import java.util.List;
 
 public class CreateSubCommand implements SubCommand {
+    private final ClaimService claimService;
+
+    public CreateSubCommand(ClaimService claimService) {
+        this.claimService = claimService;
+    }
+
     @Override
     public String name() { return "create"; }
 
@@ -42,7 +48,7 @@ public class CreateSubCommand implements SubCommand {
 
         Location loc = player.getLocation();
 
-        ClaimService.createClaim(owner, loc, claim -> Messages.send(player, "claim-created",
+        claimService.createClaim(owner, loc, claim -> Messages.send(player, "claim-created",
                 Messages.text("id", claim.getId()),
                 Messages.text("owner", owner.getName())));
     }

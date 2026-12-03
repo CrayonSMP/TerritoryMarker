@@ -20,3 +20,58 @@ dependencies:
     ViaBackwards: { load: BEFORE, required: false }
     ViaRewind: { load: BEFORE, required: false }
     Geyser-Spigot: { load: BEFORE, required: false }
+
+permissions:
+  territorymarker.*:
+    description: All TerritoryMarker permissions
+    default: false
+    children:
+      territorymarker.command.info: true
+      territorymarker.command.create: true
+      territorymarker.command.delete: true
+      territorymarker.command.changeradius: true
+      territorymarker.command.changecolor: true
+      territorymarker.command.behavior: true
+      territorymarker.command.behavior.add: true
+      territorymarker.command.behavior.remove: true
+      territorymarker.command.behavior.list: true
+      territorymarker.command.grief: true
+      territorymarker.command.reload: true
+      territorymarker.bypass.tnt: true
+
+  territorymarker.command.info:
+    description: View info about the claim you are standing in
+    default: true
+  territorymarker.command.create:
+    description: Create claims
+    default: op
+  territorymarker.command.delete:
+    description: Delete claims
+    default: op
+  territorymarker.command.changeradius:
+    description: Change the radius of a claim
+    default: op
+  territorymarker.command.changecolor:
+    description: Change the border color of a claim
+    default: op
+  territorymarker.command.behavior:
+    description: Use /tm behavior
+    default: op
+  territorymarker.command.behavior.add:
+    description: Add behaviors to a claim
+    default: op
+  territorymarker.command.behavior.remove:
+    description: Remove behaviors from a claim
+    default: op
+  territorymarker.command.behavior.list:
+    description: List behaviors
+    default: op
+  territorymarker.command.grief:
+    description: Control grief time
+    default: op
+  territorymarker.command.reload:
+    description: Reload the config
+    default: op
+  territorymarker.bypass.tnt:
+    description: TNT can damage other players' claims
+    default: false

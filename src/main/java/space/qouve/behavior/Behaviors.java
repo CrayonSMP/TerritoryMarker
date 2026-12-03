@@ -3,6 +3,7 @@ package space.qouve.behavior;
 import space.qouve.behavior.behaviors.ClaimBorderVisualBehavior;
 import space.qouve.behavior.behaviors.GriefProtactionBehavior;
 import space.qouve.behavior.behaviors.SlowGriefBehavior;
+import space.qouve.behavior.behaviors.TntProtectionBehavior;
 import space.qouve.behavior.behaviors.blocks.BlockBreakBehavior;
 import space.qouve.behavior.behaviors.blocks.BlockPlaceBehavior;
 import space.qouve.config.Settings;
@@ -24,6 +25,11 @@ public enum Behaviors {
             "territorymarker.behavior.griefprotection",
             "Grief Protection",
             "Protects the claim from being attacked during grief time."),
+    TNT_PROTECTION_BEHAVIOR(new TntProtectionBehavior(),
+            "territorymarker.behavior.tntprotection",
+            "TnT Protection",
+            "Makes TnT weak during grief time and prevents."
+            ),
     CLAIM_BORDER_VISUAL(new ClaimBorderVisualBehavior(),
             "territorymarker.behavior.claimbordervisual",
             "Claim Border",

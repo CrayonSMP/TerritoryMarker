@@ -16,6 +16,12 @@ import java.util.List;
 import java.util.Locale;
 
 public class ChangeRadiusSubCommand implements SubCommand {
+    private final ClaimService claimService;
+
+    public ChangeRadiusSubCommand(ClaimService claimService) {
+        this.claimService = claimService;
+    }
+
     @Override
     public String name() { return "changeRadius"; }
 
@@ -33,7 +39,7 @@ public class ChangeRadiusSubCommand implements SubCommand {
             return;
         }
 
-        Claim claim = ClaimService.findById(args[0]).orElse(null);
+        Claim claim = claimService.findById(args[0]).orElse(null);
         if (claim == null) {
             Messages.send(sender, "unknown-claim", Messages.text("id", args[0]));
             return;
@@ -69,10 +75,10 @@ public class ChangeRadiusSubCommand implements SubCommand {
 
     @Override
     public Collection<String> suggest(CommandSourceStack source, String[] args) {
-        if (args.length == 1) return ClaimService.ids();
+        if (args.length == 1) return claimService.ids();
         if (args.length != 2) return List.of();
 
-        return ClaimService.findById(args[0])
+        return claimService.findById(args[0])
                 .map(claim -> Arrays.stream(Behaviors.values())
                         .filter(b -> !claim.getBehaviors().contains(b.get()))
                         .map(b -> b.name().toLowerCase(Locale.ROOT))

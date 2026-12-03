@@ -13,14 +13,14 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
 
-public final class ClaimService {
-    private ClaimService() {}
+public class ClaimService {
+    public ClaimService() {}
 
-    public static void createClaim(Player owner, Location loc, Consumer<Claim> onCreated) {
+    public void createClaim(Player owner, Location loc, Consumer<Claim> onCreated) {
         createClaim(owner, loc, Settings.defaultRadius(), onCreated);
     }
 
-    public static void createClaim(Player owner, Location loc, int radius, Consumer<Claim> onCreated) {
+    public void createClaim(Player owner, Location loc, int radius, Consumer<Claim> onCreated) {
         Claim claim = new Claim(owner.getUniqueId(), loc.getWorld().getName(),
                 loc.getBlockX(), loc.getBlockY(), loc.getBlockZ(), radius);
 
@@ -43,7 +43,7 @@ public final class ClaimService {
                 .run("delete claim #" + claim.getId(), () -> Claim.dao.delete(claim));
     }
 
-    public static Optional<Claim> findById(String input) {
+    public Optional<Claim> findById(String input) {
         try {
             int id = Integer.parseInt(input);
             return TerritoryMarker.claims.stream()
@@ -54,13 +54,13 @@ public final class ClaimService {
         }
     }
 
-    public static List<Claim> findAt(Location location) {
+    public List<Claim> findAt(Location location) {
         return TerritoryMarker.claims.stream()
                 .filter(claim -> MathUtil.isInClaim(claim, location))
                 .toList();
     }
 
-    public static List<String> ids() {
+    public List<String> ids() {
         return TerritoryMarker.claims.stream()
                 .map(claim -> String.valueOf(claim.getId()))
                 .toList();

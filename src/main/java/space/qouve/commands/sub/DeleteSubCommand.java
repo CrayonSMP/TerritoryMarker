@@ -12,6 +12,12 @@ import java.util.Collection;
 import java.util.List;
 
 public class DeleteSubCommand implements SubCommand {
+    private final ClaimService claimService;
+
+    public DeleteSubCommand(ClaimService claimService) {
+        this.claimService = claimService;
+    }
+
     @Override
     public String name() { return "delete"; }
 
@@ -37,7 +43,7 @@ public class DeleteSubCommand implements SubCommand {
             return;
         }
 
-        Claim claim = ClaimService.findById(args[0]).orElse(null);
+        Claim claim = claimService.findById(args[0]).orElse(null);
         if (claim == null) {
             Messages.send(sender, "unknown-claim", Messages.text("id", args[0]));
             return;

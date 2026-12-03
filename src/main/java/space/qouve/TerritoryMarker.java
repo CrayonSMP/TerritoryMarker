@@ -15,6 +15,7 @@ import space.qouve.commands.sub.*;
 import space.qouve.config.Settings;
 import space.qouve.core.Claim;
 import space.qouve.listeners.ClaimListener;
+import space.qouve.services.ClaimService;
 import space.qouve.services.DatabaseExecutor;
 import space.qouve.services.GriefTimeScheduler;
 import space.qouve.services.SyncClaimList;
@@ -30,6 +31,7 @@ public class TerritoryMarker extends JavaPlugin {
     private ConnectionSource connectionSource;
     private DatabaseExecutor database;
     private GriefTimeScheduler griefTimeScheduler;
+    public ClaimService claimService;
     private ScheduledTask autoSaveTask;
 
     @Override
@@ -57,6 +59,8 @@ public class TerritoryMarker extends JavaPlugin {
             Dao<Claim, Integer> claimDao = DaoManager.createDao(connectionSource, Claim.class);
             Claim.dao = claimDao;
 
+            claimService = new ClaimService();
+
             claims = new SyncClaimList(claimDao);
 
             getLogger().info("TerritoryMarker enabled! " + claims.size() + " Claims loaded.");
@@ -69,11 +73,11 @@ public class TerritoryMarker extends JavaPlugin {
 
         registerCommand("tm", "TerritoryMarker commands", List.of("territorymarker"),
                 new TerritoryMarkerCommand()
-                        .register(new CreateSubCommand())
-                        .register(new BehaviorSubCommand())
-                        .register(new InfoSubCommand())
-                        .register(new ChangeRadiusSubCommand())
-                        .register(new DeleteSubCommand())
+                        .register(new CreateSubCommand(claimService))
+                        .register(new BehaviorSubCommand(claimService))
+                        .register(new InfoSubCommand(claimService))
+                        .register(new ChangeRadiusSubCommand(claimService))
+                        .register(new DeleteSubCommand(claimService))
                         .register(new ChangeColorSubCommand())
                         .register(new GriefSubCommand())
                         .register(new ReloadSubCommand()));

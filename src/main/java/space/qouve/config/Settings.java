@@ -123,10 +123,22 @@ public final class Settings {
     }
 
     public static int borderBlockLight() {
-        return Math.max(0, Math.min(15, cfg().getInt("border.block-light", 15)));
+        return Math.clamp(cfg().getInt("border.block-light", 15), 0, 15);
     }
 
     public static int borderSkyLight() {
-        return Math.max(0, Math.min(15, cfg().getInt("border.sky-light", 15)));
+        return Math.clamp(cfg().getInt("border.sky-light", 15), 0, 15);
+    }
+
+    public static double tntGriefBlockChance() {
+        return Math.clamp(cfg().getDouble("tnt-protection.grief-block-chance", 0.15), 0, 1);
+    }
+
+    public static double tntGriefDamageFactor() {
+        return Math.clamp(cfg().getDouble("tnt-protection.grief-damage-factor", 0.2), 0, 1);
+    }
+
+    public static boolean tntBlockPistons() {
+        return cfg().getBoolean("tnt-protection.block-pistons", true);
     }
 }

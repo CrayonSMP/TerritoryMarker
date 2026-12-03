@@ -14,7 +14,6 @@ public class MathUtil {
         return world.getName().equals(claim.getWorld()) && inClaim(claim, x, y, z);
     }
 
-    // formel: max( |x − claimX| , |y − claimY| , |z − claimZ| ) ≤ a
     private static boolean inClaim(Claim claim, double x, double y, double z) {
         double dx = Math.abs(Math.floor(x) - claim.getX());
         double dy = Math.abs(Math.floor(y) - claim.getY());

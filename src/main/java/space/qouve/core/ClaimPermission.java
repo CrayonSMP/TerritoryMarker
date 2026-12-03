@@ -3,7 +3,8 @@ package space.qouve.core;
 // default not set = false.
 public enum ClaimPermission {
     BLOCK_BREAK("Block_Break", "Allows/Disallow the user to beak blocks.", true),
-    BLOCK_PLACE("Block_Place", "Allows/Disallow the user to place blocks.", true);
+    BLOCK_PLACE("Block_Place", "Allows/Disallow the user to place blocks.", true),
+    TNT("TNT", "Allows/Disallow the user to damage the claim with TNT.", true);
 
     private final String displayName;
     private final String description;

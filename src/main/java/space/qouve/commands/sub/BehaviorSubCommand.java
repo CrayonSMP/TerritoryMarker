@@ -21,9 +21,14 @@ import java.util.List;
 import java.util.Locale;
 
 public class BehaviorSubCommand implements SubCommand {
+    private final ClaimService claimService;
     private static final String PERM_BASE = "territorymarker.command.behavior";
     private static final List<String> ACTIONS = List.of("add", "remove", "list");
     private static final MiniMessage MINI = MiniMessage.miniMessage();
+
+    public BehaviorSubCommand(ClaimService claimService) {
+        this.claimService = claimService;
+    }
 
     @Override
     public String name() { return "behavior"; }
@@ -152,7 +157,7 @@ public class BehaviorSubCommand implements SubCommand {
     }
 
     private @Nullable Claim findClaim(CommandSender sender, String id) {
-        Claim claim = ClaimService.findById(id).orElse(null);
+        Claim claim = claimService.findById(id).orElse(null);
         if (claim == null) {
             Messages.send(sender, "unknown-claim", Messages.text("id", id));
         }
@@ -188,11 +193,11 @@ public class BehaviorSubCommand implements SubCommand {
             return List.of();
         }
 
-        if (args.length == 2) return ClaimService.ids();
+        if (args.length == 2) return claimService.ids();
         if (args.length != 3 || action.equals("list")) return List.of();
 
         boolean wantActive = action.equals("remove");
-        return ClaimService.findById(args[1])
+        return claimService.findById(args[1])
                 .map(claim -> Arrays.stream(Behaviors.values())
                         .filter(b -> claim.getBehaviors().contains(b.get()) == wantActive)
                         .map(b -> b.name().toLowerCase(Locale.ROOT))
