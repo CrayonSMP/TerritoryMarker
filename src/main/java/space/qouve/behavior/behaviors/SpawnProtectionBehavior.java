@@ -7,7 +7,7 @@ import space.qouve.config.Messages;
 import space.qouve.core.Claim;
 import space.qouve.core.ClaimPermission;
 
-public class GriefProtactionBehavior extends AbstractBehavior {
+public class SpawnProtectionBehavior extends AbstractBehavior {
     @Override
     public void onBlockBreak(Claim claim, BlockBreakEvent event) {
         if (claim.hasPermission(event.getPlayer().getUniqueId(), ClaimPermission.BLOCK_BREAK) || bypasses(event.getPlayer())) return;

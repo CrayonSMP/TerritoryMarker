@@ -69,10 +69,10 @@ behaviors:
     display-name: "Slow Grief"
     description: "Makes all blocks take equally long to break during grief time."
     permission: "territorymarker.behavior.slowgrief"
-  GRIEF_PROTECTION:
-    display-name: "Grief Protection"
-    description: "Protects the claim from being attacked during grief time."
-    permission: "territorymarker.behavior.griefprotection"
+  SPAWN_PROTECTION:
+    display-name: "Spawn Protection"
+    description: "Protects the claim from being attacked, also during grief time."
+    permission: "territorymarker.behavior.spawnprotection"
   CLAIM_BORDER_VISUAL:
     display-name: "Claim Border"
     description: "Shows a visual border around the claimed area."
