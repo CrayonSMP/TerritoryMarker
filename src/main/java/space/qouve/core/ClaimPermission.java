@@ -4,6 +4,7 @@ package space.qouve.core;
 public enum ClaimPermission {
     BLOCK_BREAK("Block_Break", "Allows/Disallow the user to beak blocks.", true),
     BLOCK_PLACE("Block_Place", "Allows/Disallow the user to place blocks.", true),
+    BLOCK_INTERACT("Block Interact", "Allows/Disallow the user to interact blocks.", true),
     TNT("TNT", "Allows/Disallow the user to damage the claim with TNT.", true),
     ENTITY_ATTACK("Entity Attack", "Allows/Disallow the user to damage enitys.", true);
 

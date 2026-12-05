@@ -1,12 +1,8 @@
 package space.qouve.behavior;
 
 import space.qouve.behavior.behaviors.ClaimBorderVisualBehavior;
+import space.qouve.behavior.behaviors.protection.block.*;
 import space.qouve.behavior.behaviors.protection.entity.PlayerEntityHitBehavior;
-import space.qouve.behavior.behaviors.protection.block.SpawnProtectionBehavior;
-import space.qouve.behavior.behaviors.protection.block.SlowGriefBehavior;
-import space.qouve.behavior.behaviors.protection.block.TntProtectionBehavior;
-import space.qouve.behavior.behaviors.protection.block.BlockBreakBehavior;
-import space.qouve.behavior.behaviors.protection.block.BlockPlaceBehavior;
 import space.qouve.config.Settings;
 
 public enum Behaviors {
@@ -18,6 +14,10 @@ public enum Behaviors {
             "territorymarker.behavior.blockplace",
             "Block Place Protection",
             "Prevents players without permission from placing blocks."),
+    BLOCK_INTERACT_BEHAVIOR(new BlockInteractBehavior(),
+            "territorymarker.behavior.blockinteract",
+            "Block Interact Protection",
+            "Prevents players without permission from interacting blocks."),
     SLOW_GRIEF_BEHAVIOR(new SlowGriefBehavior(),
             "territorymarker.behavior.slowgrief",
             "Slow Grief",
