@@ -6,7 +6,8 @@ public enum ClaimPermission {
     BLOCK_PLACE("Block_Place", "Allows/Disallow the user to place blocks.", true),
     BLOCK_INTERACT("Block Interact", "Allows/Disallow the user to interact blocks.", true),
     TNT("TNT", "Allows/Disallow the user to damage the claim with TNT.", true),
-    ENTITY_ATTACK("Entity Attack", "Allows/Disallow the user to damage enitys.", true);
+    ENTITY_ATTACK("Entity Attack", "Allows/Disallow the user to damage enitys.", true),
+    ENTITY_INTERACT("Entity Attack", "Allows/Disallow the user to damage enitys.", true);
 
     private final String displayName;
     private final String description;

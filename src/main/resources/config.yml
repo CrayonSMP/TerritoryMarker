@@ -27,6 +27,7 @@ claims:
     - BLOCK_INTERACT_BEHAVIOR
     - TNT_PROTECTION_BEHAVIOR
     - PLAYER_ENTITY_HIT_BEHAVIOR
+    - PLAYER_ENTITY_INTERACT_BEHAVIOR
   color-suggestions:
     - "#00E5FF"
     - "#FF3366"
@@ -87,6 +88,10 @@ behaviors:
     display-name: "Entity Hit Protection"
     description: "Prevents players without permission from attacking passive, named or ridden entities."
     permission: "territorymarker.behavior.playerentityhit"
+  PLAYER_ENTITY_INTERACT_BEHAVIOR:
+    display-name: "territorymarker.behavior.playerentityinteract"
+    description: "Entity Interact Protection"
+    permission: "Prevents players without permission from interacting with entitys on your claim."
   BLOCK_INTERACT_BEHAVIOR:
     display-name: "territorymarker.behavior.blockinteract"
     description: "Block Interact Protection"

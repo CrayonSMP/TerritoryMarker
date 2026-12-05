@@ -3,6 +3,7 @@ package space.qouve.behavior;
 import space.qouve.behavior.behaviors.ClaimBorderVisualBehavior;
 import space.qouve.behavior.behaviors.protection.block.*;
 import space.qouve.behavior.behaviors.protection.entity.PlayerEntityHitBehavior;
+import space.qouve.behavior.behaviors.protection.entity.PlayerEntityInteractBehavior;
 import space.qouve.config.Settings;
 
 public enum Behaviors {
@@ -37,7 +38,11 @@ public enum Behaviors {
     PLAYER_ENTITY_HIT_BEHAVIOR(new PlayerEntityHitBehavior(),
             "territorymarker.behavior.playerentityhit",
             "Entity Hit Protection",
-            "Prevents players without permission from attacking passive, named or ridden entities.");
+            "Prevents players without permission from attacking passive, named or ridden entities."),
+    PLAYER_ENTITY_INTERACT_BEHAVIOR(new PlayerEntityInteractBehavior(),
+            "territorymarker.behavior.playerentityinteract",
+            "Entity Interact Protection",
+            "Prevents players without permission from interacting with entitys on your claim.");
 
     private final AbstractBehavior behavior;
     private final String defaultPermission;
