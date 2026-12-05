@@ -1,4 +1,4 @@
-package space.qouve.behavior.behaviors;
+package space.qouve.behavior.behaviors.protection.entity;
 
 import io.papermc.paper.event.player.PrePlayerAttackEntityEvent;
 import org.bukkit.entity.Enemy;

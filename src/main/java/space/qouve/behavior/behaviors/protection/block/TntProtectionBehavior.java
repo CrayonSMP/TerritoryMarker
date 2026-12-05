@@ -1,4 +1,4 @@
-package space.qouve.behavior.behaviors;
+package space.qouve.behavior.behaviors.protection.block;
 
 import org.bukkit.Location;
 import org.bukkit.block.Block;
@@ -21,7 +21,6 @@ import space.qouve.core.ClaimPermission;
 import space.qouve.utils.MathUtil;
 
 import java.util.List;
-import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class TntProtectionBehavior extends AbstractBehavior {

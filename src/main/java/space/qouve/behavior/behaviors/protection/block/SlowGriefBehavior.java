@@ -1,4 +1,4 @@
-package space.qouve.behavior.behaviors;
+package space.qouve.behavior.behaviors.protection.block;
 
 import io.papermc.paper.threadedregions.scheduler.ScheduledTask;
 import org.bukkit.Bukkit;

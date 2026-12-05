@@ -1,12 +1,12 @@
 package space.qouve.behavior;
 
 import space.qouve.behavior.behaviors.ClaimBorderVisualBehavior;
-import space.qouve.behavior.behaviors.PlayerEntityHitBehavior;
-import space.qouve.behavior.behaviors.SpawnProtectionBehavior;
-import space.qouve.behavior.behaviors.SlowGriefBehavior;
-import space.qouve.behavior.behaviors.TntProtectionBehavior;
-import space.qouve.behavior.behaviors.blocks.BlockBreakBehavior;
-import space.qouve.behavior.behaviors.blocks.BlockPlaceBehavior;
+import space.qouve.behavior.behaviors.protection.entity.PlayerEntityHitBehavior;
+import space.qouve.behavior.behaviors.protection.block.SpawnProtectionBehavior;
+import space.qouve.behavior.behaviors.protection.block.SlowGriefBehavior;
+import space.qouve.behavior.behaviors.protection.block.TntProtectionBehavior;
+import space.qouve.behavior.behaviors.protection.block.BlockBreakBehavior;
+import space.qouve.behavior.behaviors.protection.block.BlockPlaceBehavior;
 import space.qouve.config.Settings;
 
 public enum Behaviors {

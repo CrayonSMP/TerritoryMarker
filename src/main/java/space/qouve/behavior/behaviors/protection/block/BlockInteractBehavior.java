@@ -1,4 +1,4 @@
-package space.qouve.behavior.behaviors.blocks;
+package space.qouve.behavior.behaviors.protection.block;
 
 import space.qouve.behavior.AbstractBehavior;
 

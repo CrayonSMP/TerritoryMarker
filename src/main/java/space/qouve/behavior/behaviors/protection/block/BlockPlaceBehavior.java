@@ -1,4 +1,4 @@
-package space.qouve.behavior.behaviors.blocks;
+package space.qouve.behavior.behaviors.protection.block;
 
 import org.bukkit.block.BlockState;
 import org.bukkit.event.EventHandler;
