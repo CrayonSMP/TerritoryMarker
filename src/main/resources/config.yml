@@ -87,6 +87,10 @@ behaviors:
     display-name: "Entity Hit Protection"
     description: "Prevents players without permission from attacking passive, named or ridden entities."
     permission: "territorymarker.behavior.playerentityhit"
+  BLOCK_INTERACT_BEHAVIOR:
+    display-name: "territorymarker.behavior.blockinteract"
+    description: "Block Interact Protection"
+    permission: "Prevents players without permission from interacting blocks."
 
 messages:
   help-line: "<gray>/tm <white><name> <gray><usage>"
