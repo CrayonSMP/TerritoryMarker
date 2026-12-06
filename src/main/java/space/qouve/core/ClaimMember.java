@@ -1,12 +1,11 @@
 package space.qouve.core;
 
-import java.util.EnumMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 public class ClaimMember {
     private final UUID user;
     private final Map<ClaimPermission, Boolean> permissions = new EnumMap<>(ClaimPermission.class);
+    private final List<Integer> groupIds = new ArrayList<>();
 
     public ClaimMember(UUID user) {
         this.user = user;
@@ -15,13 +14,30 @@ public class ClaimMember {
         }
     }
 
+    @SuppressWarnings("unused")
+    private ClaimMember() {
+        this.user = null;
+    }
+
     public UUID getUser() { return user; }
 
     public boolean hasPermission(ClaimPermission permission) {
-        return permissions.getOrDefault(permission, false);
+        return permissions.getOrDefault(permission, permission.isDefault());
     }
 
     public void setPermission(ClaimPermission permission, boolean value) {
         permissions.put(permission, value);
+    }
+
+    public List<Integer> getGroupIds() {
+        return groupIds == null ? List.of() : List.copyOf(groupIds);
+    }
+
+    public void addGroup(int groupId) {
+        if (!groupIds.contains(groupId)) groupIds.add(groupId);
+    }
+
+    public void removeGroup(int groupId) {
+        groupIds.remove(Integer.valueOf(groupId));
     }
 }

@@ -1,12 +1,11 @@
 package space.qouve.core;
 
-import com.google.gson.reflect.TypeToken;
 import com.google.gson.Gson;
+import com.google.gson.reflect.TypeToken;
 import com.j256.ormlite.dao.Dao;
 import com.j256.ormlite.field.DataType;
 import com.j256.ormlite.field.DatabaseField;
 import com.j256.ormlite.table.DatabaseTable;
-import org.bukkit.Bukkit;
 import org.bukkit.Color;
 import space.qouve.TerritoryMarker;
 import space.qouve.behavior.AbstractBehavior;
@@ -15,6 +14,7 @@ import space.qouve.behavior.Behaviors;
 import java.lang.reflect.Type;
 import java.sql.SQLException;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 
 @DatabaseTable(tableName = "claims")
 public class Claim {
@@ -42,7 +42,6 @@ public class Claim {
     @DatabaseField
     private int a;
 
-    /** Farbe der Claim-Border als 0xRRGGBB. */
     @DatabaseField
     private int color = DEFAULT_COLOR;
 
@@ -86,6 +85,10 @@ public class Claim {
     public Color getColor() { return Color.fromRGB(color); }
     public void setColor(Color color) { this.color = color.asRGB(); }
 
+    // ------------------------------------------------------------------
+    // Behaviors
+    // ------------------------------------------------------------------
+
     @DatabaseField(width = 1024)
     private String behaviors = "";          // z.B. "BLOCK_MANAGEMENT,GRIEF_MINING"
 
@@ -123,6 +126,10 @@ public class Claim {
         behaviorCache = null;
     }
 
+    // ------------------------------------------------------------------
+    // Members
+    // ------------------------------------------------------------------
+
     private static final Gson GSON = new Gson();
     private static final Type MEMBER_LIST = new TypeToken<List<ClaimMember>>() {}.getType();
 
@@ -157,10 +164,32 @@ public class Claim {
         saveMembers();
     }
 
+    public synchronized void addMemberToGroup(UUID user, int groupId) {
+        ClaimMember member = memberMap().get(user);
+        if (member == null || !groups.containsKey(groupId)) return;
+        member.addGroup(groupId);
+        saveMembers();
+    }
+
+    public synchronized void removeMemberFromGroup(UUID user, int groupId) {
+        ClaimMember member = memberMap().get(user);
+        if (member == null) return;
+        member.removeGroup(groupId);
+        saveMembers();
+    }
+
     public synchronized boolean hasPermission(UUID user, ClaimPermission permission) {
         if (owner.equals(user)) return true;
         ClaimMember member = memberMap().get(user);
-        return member != null && member.hasPermission(permission);
+        if (member == null) return false;
+
+        if (member.hasPermission(permission)) return true;
+
+        for (int gid : member.getGroupIds()) {
+            ClaimPermissionGroup g = groups.get(gid);
+            if (g != null && g.hasPermission(permission)) return true;
+        }
+        return false;
     }
 
     private void saveMembers() {
@@ -169,5 +198,66 @@ public class Claim {
 
     public synchronized List<ClaimMember> getMembers() {
         return List.copyOf(memberMap().values());
+    }
+
+    // ------------------------------------------------------------------
+    // Permission-Gruppen
+    // ------------------------------------------------------------------
+
+    private final transient Map<Integer, ClaimPermissionGroup> groups = new ConcurrentHashMap<>();
+
+    public void loadGroups() {
+        if (ClaimPermissionGroup.dao == null) return;
+        try {
+            List<ClaimPermissionGroup> list = ClaimPermissionGroup.dao.queryForEq("claimId", id);
+            groups.clear();
+            for (ClaimPermissionGroup g : list) groups.put(g.getId(), g);
+        } catch (SQLException e) {
+            throw new RuntimeException("Could not load permission groups for claim #" + id, e);
+        }
+    }
+
+    public List<ClaimPermissionGroup> getGroups() {
+        return List.copyOf(groups.values());
+    }
+
+    public ClaimPermissionGroup getGroup(int groupId) {
+        return groups.get(groupId);
+    }
+
+    public ClaimPermissionGroup getGroupByName(String name) {
+        for (ClaimPermissionGroup g : groups.values()) {
+            if (g.getName().equalsIgnoreCase(name)) return g;
+        }
+        return null;
+    }
+
+    public void createGroup(String name) {
+        if (ClaimPermissionGroup.dao == null) return;
+        ClaimPermissionGroup group = new ClaimPermissionGroup(id, name);
+        TerritoryMarker.getInstance().database().run("create group " + name, () -> {
+            ClaimPermissionGroup.dao.create(group);
+            groups.put(group.getId(), group);
+        });
+    }
+
+    public synchronized void deleteGroup(int groupId) {
+        ClaimPermissionGroup removed = groups.remove(groupId);
+        if (removed == null) return;
+
+        memberMap().values().forEach(m -> m.removeGroup(groupId));
+        saveMembers();
+        sync();
+
+        if (ClaimPermissionGroup.dao == null) return;
+        TerritoryMarker.getInstance().database()
+                .run("delete group #" + groupId, () -> ClaimPermissionGroup.dao.deleteById(groupId));
+    }
+
+    public void setGroupPermission(int groupId, ClaimPermission permission, boolean value) {
+        ClaimPermissionGroup group = groups.get(groupId);
+        if (group == null) return;
+        group.setPermission(permission, value);
+        group.sync();
     }
 }
