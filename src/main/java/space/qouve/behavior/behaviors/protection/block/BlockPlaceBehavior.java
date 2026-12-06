@@ -5,6 +5,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.block.BlockMultiPlaceEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
+import org.bukkit.event.player.PlayerBucketEmptyEvent;
+import org.bukkit.event.player.PlayerBucketFillEvent;
 import space.qouve.behavior.AbstractBehavior;
 import space.qouve.core.ClaimPermission;
 
@@ -22,4 +24,11 @@ public class BlockPlaceBehavior extends AbstractBehavior {
             }
         }
     }
+
+    @EventHandler
+    public void onPlayerBucketEmpty(PlayerBucketEmptyEvent event) {
+        if (isGriefTime()) return;
+        protect(event, event.getPlayer(), event.getBlock().getLocation(), ClaimPermission.BLOCK_PLACE);
+    }
+
 }
