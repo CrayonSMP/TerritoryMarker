@@ -44,10 +44,9 @@ public class SlowGriefBehavior extends AbstractBehavior {
 
     @Override
     public void onConfigReload() {
-        synchronized (this) {
-            if (watcher != null) watcher.cancel();
-            watcher = null;
-        }
+        if (watcher != null) watcher.cancel();
+        watcher = null;
+
         if (!claims.isEmpty()) startWatcher();
     }
 
@@ -59,7 +58,7 @@ public class SlowGriefBehavior extends AbstractBehavior {
         if (event.getInstaBreak()) event.setCancelled(true);
     }
 
-    private synchronized void startWatcher() {
+    private void startWatcher() {
         if (watcher != null && !watcher.isCancelled()) return;
 
         TerritoryMarker plugin = TerritoryMarker.getInstance();
